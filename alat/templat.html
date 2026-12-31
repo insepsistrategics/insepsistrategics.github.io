@@ -126,7 +126,13 @@ mark{background:#00bff2;color:#000;border-radius:3px;padding:0 2px}
 footer{background:#000;color:#ccc;font-size:14px}
 .in{padding:28px var(--sisi) 34px;display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;align-items:end}
 .cari li{margin:6px 0;overflow-wrap:anywhere}.cari li a,.in a{text-decoration:underline}
-.in p{margin:0}.in b{color:#fff;font-size:16px;font-weight:800}
+.in p{margin:0}
+.in .hubungi{display:flex;align-items:center;gap:10px}
+.hubungi>*{padding:6px 12px;border-radius:8px;font-weight:700;line-height:20px}
+.beta{border:1px solid #ccc;color:#fff;padding:5px 11px}
+.in .hubungi a{background:#00bff2;color:#000;text-decoration:none}
+.in .hubungi a:hover{background:#fff}
+.in b{color:#fff;font-size:16px;font-weight:800}
 @media(min-width:661px) and (max-width:860px){.feed{columns:2;column-gap:40px}article{break-inside:avoid}.langgan{column-span:all}}
 @media(min-width:861px){
 :root{--sisi:max(32px,calc((100vw - 1560px)/2))}
@@ -171,7 +177,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') for (const b of butto
 addEventListener('scroll', small, {passive: true}); small();
 }</script>
 <main class="{{KELAS}}">{{MAIN}}</main>
-<footer><div class="in"><p>Tajuk, ringkasan dan foto utama milik penerbit asal;<br>klik tajuk untuk laporan penuh. <a href="{{ROOT}}kredit/">Kredit foto</a><br>Lawatan dikira tanpa nama untuk menambah baik laman ini.<br>Maklumat langganan hanya digunakan untuk menghantar rumusan mingguan.</p><p><b>Dibangunkan oleh INSEPSI Strategics</b></p></div></footer>
+<footer><div class="in"><p>Tajuk, ringkasan dan foto utama milik penerbit asal;<br>klik tajuk untuk laporan penuh. <a href="{{ROOT}}kredit/">Kredit foto</a><br>Lawatan dikira tanpa nama untuk menambah baik laman ini.<br>Maklumat langganan hanya digunakan untuk menghantar rumusan mingguan.</p><p class="hubungi"><span class="beta">Beta</span><a href="mailto:insepsi.strategics@gmail.com">Hubungi kami</a></p><p><b>Dibangunkan oleh INSEPSI Strategics</b></p></div></footer>
 {{IKLAN}}<div id="menu" popover><a data-k="wa" target="_blank" rel="noopener">WhatsApp</a><a data-k="tg" target="_blank" rel="noopener">Telegram</a><a data-k="fb" target="_blank" rel="noopener">Facebook</a><a data-k="x" target="_blank" rel="noopener">X</a><button type="button" id="salin">Salin pautan</button><button type="button" id="lain" hidden>Aplikasi lain…</button></div>
 <script>
 {
