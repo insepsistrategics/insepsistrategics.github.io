@@ -198,7 +198,7 @@ def fill(cfg, now, main, root, updated, bar, home=False):
     page = read(os.path.join(HERE, "templat.html"))
     for k, v in dict(TITLE=html.escape(cfg["title"]), DATE=f"{now.day} {MONTHS[now.month - 1].upper()} {now.year}",
                      DAY=DAYS[now.weekday()], BUKA=read(os.path.join(HERE, "buka.html")) if home else "",
-                     KELAS="grid" if home else "", IKLAN=advert(cfg) if home else "", BAR=bar, ROOT=root, UPDATED=updated, MAIN=main).items():
+                     KELAS="grid" if home else "", IKLAN=advert(cfg) if home else "", BAR=bar, TAGAR=suggestions(root), ROOT=root, UPDATED=updated, MAIN=main).items():
         page = page.replace("{{" + k + "}}", v)
     return page
 
@@ -212,8 +212,23 @@ def tags(s, cfg):
     return ["".join(w[0].upper() + w[1:] for w in cfg["interests"][i][0].lstrip("=").split()) for i in s["hits"]]
 
 
-def tag_links(names, root):
-    return "".join(f'<a href="{root}cari/?q=%23{html.escape(n)}">#{html.escape(n)}</a>' for n in names)
+def more_tags(r):
+    """Hashtags for the people, parties and places in tagar.json that a saved story names."""
+    text = r["t"] + " " + r["d"]
+    return [n for n, words in json.loads(read(os.path.join(HERE, "tagar.json")) or "{}").items()
+            if re.search(r"(?<!\w)(" + "|".join(map(re.escape, words)) + r")(?!\w)", text)]
+
+
+def suggestions(root):
+    """One strip of hashtags that lead to saved stories; the page shows a random few of them on each visit."""
+    folder, count = os.path.join(OUT, "data"), {}
+    names = sorted(n for n in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d\.json", n)) if os.path.isdir(folder) else []
+    for n in names[-2:]:
+        for r in json.loads(read(os.path.join(folder, n)) or "[]"):
+            for g in r.get("g", []):
+                count[g] = count.get(g, 0) + 1
+    found = sorted((g for g in count ), key=str.lower)
+    return "".join(f'<a href="{root}cari/?q=%23{html.escape(g)}">#{html.escape(g)}</a>' for g in found)
 
 
 def render(cfg, stories, now):
@@ -237,8 +252,7 @@ def render(cfg, stories, now):
     def item(s, tag="h2"):
         desc = f"<p>{e(shorten(s['desc']))}</p>" if s["desc"] else ""
         return (f'<{tag}><a href="{e(s["url"])}" rel="noopener">{e(s["title"])}</a></{tag}>{desc}<div class="meta"><small>{stamp(s)}</small>'
-                f'<button class="kongsi" type="button" data-i="{story_id(s["url"])}" aria-label="Kongsi: {e(s["title"])}">{ARROW}Kongsi</button></div>'
-                f'<div class="tag">{tag_links(tags(s, cfg), "")}</div>')
+                f'<button class="kongsi" type="button" data-i="{story_id(s["url"])}" aria-label="Kongsi: {e(s["title"])}">{ARROW}Kongsi</button></div>')
 
     hero = ""
     if lead:
@@ -368,7 +382,7 @@ def story_page(r):
     credit = (f'<p class="kredit">Kredit foto pautan: <a href="{e(f["pautan"])}" rel="noopener">{e(f["kredit"])}</a>, '
               f'{e(f["lesen"])}, diubah suai.</p>') if f else ""
     for k, v in dict(IMEJ=image, ALT=e(alt), KREDIT=credit, I=r["i"], T=e(r["t"]), RINGKAS=e(shorten(r["d"], 120) or f"Berita daripada {r['s']}."), D=f"<p>{e(r['d'])}</p>" if r["d"] else "",
-                     S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {d:%H.%M}", G=tag_links(r["g"], "../../"), U=e(r["u"])).items():
+                     S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {d:%H.%M}", U=e(r["u"])).items():
         page = page.replace("{{" + k + "}}", v)
     write(os.path.join(OUT, "b", r["i"], "index.html"), page)
 
@@ -395,6 +409,7 @@ def archive(stories, cfg):
         for r in rows.values():
             r.setdefault("i", story_id(r["u"]))
             r.setdefault("g", [])
+            r["g"] += [g for g in more_tags(r) if g not in r["g"]]
         assign([r for r in rows.values() if not r.get("p")], library())
         for r in rows.values():
             if not os.path.exists(os.path.join(OUT, "b", r["i"], "index.html")):

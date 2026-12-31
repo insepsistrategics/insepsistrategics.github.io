@@ -27,7 +27,6 @@ function card(r, words) {
   const m = el('div'), k = el('button'); m.className = 'meta'; k.className = 'kongsi'; k.type = 'button'; k.dataset.i = r.i;
   k.setAttribute('aria-label', 'Kongsi: ' + r.t); k.innerHTML = '<svg viewBox="0 0 59.5 76" aria-hidden="true"><path d="M0 0h41l18.5 38L41 76H0l18.5-38z"/></svg>Kongsi';
   m.append(s); if (r.i) m.append(k); a.append(m);
-  if (r.g?.length) { const g = el('div'); g.className = 'tag'; for (const x of r.g) { const l = el('a', '#' + x); l.href = '?q=' + encodeURIComponent('#' + x); g.append(l); } a.append(g); }
   return a;
 }
 async function search() {
