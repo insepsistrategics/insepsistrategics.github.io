@@ -3,6 +3,8 @@
   "max_stories": 27,
   "slides": 5,
   "slide_hours": 3,
+  "breaking_outlets": 3,
+  "breaking_hours": 3,
   "min_stories": 12,
   "window_hours": 14,
   "fallback_hours": 36,

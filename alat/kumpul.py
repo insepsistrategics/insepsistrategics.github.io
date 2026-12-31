@@ -126,14 +126,17 @@ def words(t):
     return {w for w in re.findall(r"\w+", t.lower()) if len(w) > 3}
 
 
+def same_event(a, b):
+    return len(a & b) >= 3 and len(a & b) >= 0.55 * min(len(a), len(b))
+
+
 def merge(stories):
     """Join reports of the same event; keep the one with most detail."""
     groups = []
     for s in sorted(stories, key=lambda s: (not s["desc"], -s["date"].timestamp())):
         w = words(s["title"])
         for g in groups:
-            if g["url"] == s["url"] or len(w & g["words"]) >= 0.55 * max(1, min(len(w), len(g["words"]))) \
-                    and len(w & g["words"]) >= 3:
+            if g["url"] == s["url"] or same_event(w, g["words"]):
                 g["outlets"].add(s["source"])
                 break
         else:
@@ -193,7 +196,8 @@ def photo(s):
 
 def main_stories(picked, cfg, now):
     """The slider. Every slide_hours the best new story goes in front and the oldest slide leaves;
-    a story that has been a slide does not come back. Kept in data/utama.json."""
+    a story that has been a slide does not come back.
+    A story that several outlets report within a few hours goes in straight away. Kept in data/utama.json."""
     path, folder = os.path.join(OUT, "data", "utama.json"), os.path.join(OUT, "foto")
     saved = json.loads(read(path) or "{}")
     slides = [{**s, "date": datetime.fromisoformat(s["date"])} for s in saved.get("slaid", [])
@@ -201,12 +205,13 @@ def main_stories(picked, cfg, now):
     past, last = saved.get("lepas", []), saved.get("masuk")
     # The page is built about every 30 minutes, so 10 minutes early counts as on time.
     due = not last or now - datetime.fromisoformat(last) >= timedelta(hours=cfg["slide_hours"], minutes=-10)
-    room = max(cfg["slides"] - len(slides), int(due))
+    big = [s for s in picked if len(s["outlets"]) >= cfg["breaking_outlets"] and now - s["date"] <= timedelta(hours=cfg["breaking_hours"])]
+    room = max(cfg["slides"] - len(slides), int(due or bool(big)))
     if room:
         # Newer stories count for much more here than in the list below the slider.
         rank = lambda s: s["score"] - (now - s["date"]).total_seconds() / 3600 / 2
         fresh = []
-        for s in sorted(picked, key=rank, reverse=True):
+        for s in sorted(picked if due or len(slides) < cfg["slides"] else big, key=lambda s: (s in big, rank(s)), reverse=True):
             if len(fresh) == room:
                 break
             alike = any(len(words(s["title"]) & words(o["title"])) >= 3 for o in slides + fresh)
@@ -294,7 +299,7 @@ def render(cfg, stories, slides, now):
             f'<figcaption>Foto: {e(s["source"])}</figcaption></figure><div class="isi">{item(s)}</div></div>' for n, s in enumerate(slides, 1))
         hero = (f'<section class="lead" aria-label="Berita utama"><div class="slaidan">{frames}</div>'
                 + (read(os.path.join(HERE, "slaid.html")).replace("{{ARROW}}", ARROW) if len(slides) > 1 else "") + "</section>")
-    feed = [f"<article>{picture(s)}{item(s)}</article>" for s in stories if s["url"] not in {x["url"] for x in slides}]
+    feed = [f"<article>{picture(s)}{item(s)}</article>" for s in stories]
     if cfg.get("script_url"):  # the sign-up form shows only once there is somewhere to store the answers
         feed.insert(5, read(os.path.join(HERE, "langganan.html")).replace("{{URL}}", e(cfg["script_url"])))
     bar = read(os.path.join(HERE, "carian.html"))
@@ -516,12 +521,14 @@ def main():
     pool, _ = relevant(stories, cfg, now)
     picked = choose(stories, cfg, now)
     slides = main_stories(picked, cfg, now)
-    top = {s["url"] for s in slides}  # slides show the outlet's photo, so they leave the library to the others
-    give_photos([s for s in picked if s["url"] not in top], pool + picked, cfg)
+    # The list leaves out what the slider shows, also when another outlet tells it. Slides show the
+    # outlet's own photo, so they take nothing from the photo library.
+    rest = [s for s in picked if not any(s["url"] == o["url"] or same_event(words(s["title"]), words(o["title"])) for o in slides)]
+    give_photos(rest, pool + picked, cfg)
     print(f"{archive(pool, cfg)} added to the archive")
     if not picked:
         sys.exit("No matching stories; the page was left as it is.")
-    page = render(cfg, picked, slides, now)
+    page = render(cfg, rest, slides, now)
     url = cfg.get("script_url")  # visits are counted only once there is somewhere to store them
     write(os.path.join(OUT, "jejak.js"), read(os.path.join(HERE, "jejak.js")).replace("{{URL}}", url) if url else "")
     index = os.path.join(OUT, "index.html")
@@ -537,7 +544,7 @@ def main():
           fill(cfg, now, read(os.path.join(HERE, "cari.html")), "../", clock,
                read(os.path.join(HERE, "cari_bar.html"))))
     write(os.path.join(OUT, "kredit", "index.html"), fill(cfg, now, credits(), "../", clock, ""))
-    print(f"{len(picked)} stories on the page")
+    print(f"{len(slides)} + {len(rest)} stories on the page")
 
 
 if __name__ == "__main__":
