@@ -12,6 +12,9 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sumber  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("OUT_DIR", os.path.dirname(HERE))
 STORE = os.environ.get("STORE", os.path.join(OUT, "simpanan.json"))
@@ -140,10 +143,10 @@ def merge(stories):
         w = words(s["title"])
         for g in groups:
             if g["url"] == s["url"] or same_event(w, g["words"]):
-                g["outlets"].add(s["source"])
+                g["outlets"].add(outlet(s))
                 break
         else:
-            groups.append({**s, "words": w, "outlets": {s["source"]}})
+            groups.append({**s, "words": w, "outlets": {outlet(s)}})
     return groups
 
 
@@ -173,7 +176,7 @@ def choose(stories, cfg, now):
         fresh = merge([s for s in pool if age(s) <= cfg["fallback_hours"]])
     for s in fresh:
         in_title = any(tests[i].search(s["title"]) for i in s["hits"])
-        s["score"] = 2 * len(s["outlets"]) + len(s["hits"]) + 2 * in_title + 3 * bool(s["desc"]) - age(s) / 8
+        s["score"] = 2 * len(s["outlets"]) + len(s["hits"]) + 2 * in_title + 3 * bool(s["desc"]) - age(s) / 8 + cfg.get("weight", {}).get(s["source"], 0)
     # Take turns between interests so a busy topic cannot crowd out a quiet one.
     ranked, picked = sorted(fresh, key=lambda s: -s["score"]), []
     while len(picked) < cfg["max_stories"]:
@@ -185,6 +188,11 @@ def choose(stories, cfg, now):
         if len(picked) == before:
             break
     return sorted(picked, key=lambda s: -s["score"])
+
+
+def outlet(s):
+    """An outlet's feed, channel and videos count as one outlet."""
+    return re.sub(r"\W*(telegram|youtube)\W*$", "", s["source"], flags=re.I).lower()
 
 
 def photo(s):
@@ -204,7 +212,7 @@ def main_stories(picked, cfg, now):
     path, folder = os.path.join(OUT, "data", "utama.json"), os.path.join(OUT, "foto")
     saved = json.loads(read(path) or "{}")
     slides = [{**s, "date": datetime.fromisoformat(s["date"])} for s in saved.get("slaid", [])
-              if os.path.exists(os.path.join(folder, s["foto"]))]
+              if os.path.exists(os.path.join(folder, s["foto"])) and s["source"] in cfg.get("onsite", [s["source"]])]
     past, last = saved.get("lepas", []), saved.get("masuk")
     # The page is built about every 30 minutes, so 10 minutes early counts as on time.
     due = not last or now - datetime.fromisoformat(last) >= timedelta(hours=cfg["slide_hours"], minutes=-10)
@@ -498,23 +506,35 @@ def main():
     cfg["interests"] = json.loads(os.environ.get("TOPICS") or "[]")
     now = datetime.now(MYT)
     kept = {s["url"]: {**s, "date": datetime.fromisoformat(s["date"])} for s in json.loads(read(STORE) or "[]")}
-    failed = []
+    sources, seen_path = sumber.source_list(cfg, get), os.path.join(OUT, "data", "sumber.json")
+    known = {r["url"]: r.get("suapan", "") for r in json.loads(read(seen_path) or "[]")}
+    titles = sumber.known_titles(os.path.join(OUT, "data", "liputan"))
+    clock, status, seen = now.isoformat(timespec="minutes"), [], [] if os.path.isdir(os.path.join(OUT, "data", "liputan")) else list(kept.values())
 
-    def load(feed):
+    def load(src):
+        row = dict(nama=src["name"], url=src["url"], jenis=sumber.kind(src["url"]), masa=clock)
         try:
-            got = fix_clock(parse_feed(get(feed["url"])[0], feed["name"]), now)
-            print(f"{len(got):4} {feed['name']}")
-            return got
+            got, feed = sumber.read_source(src, get, parse_feed, clean, known.get(src["url"], ""), titles)
+            print(f"{len(got):4} {src['name']}")
+            return src, fix_clock(got, now), {**row, "ok": True, "bil": len(got), "suapan": feed}
         except Exception as e:
-            print(f"FAIL {feed['name']}  {feed['url']}  ({e})", file=sys.stderr)
-            failed.append(feed["name"])
-            return []
+            print(f"FAIL {src['name']}  {src['url']}  ({e})", file=sys.stderr)
+            return src, [], {**row, "ok": False, "ralat": sumber.reason(e), "suapan": known.get(src["url"], "")}
 
-    with cf.ThreadPoolExecutor(4) as ex:
-        for got in ex.map(load, cfg["feeds"]):
-            kept.update((s["url"], s) for s in got)
-    if len(failed) == len(cfg["feeds"]):
+    with cf.ThreadPoolExecutor(6) as ex:
+        for src, got, row in ex.map(load, sources):
+            status.append(row)
+            seen += got
+            if src["use"] == "laman" and row["suapan"] != sumber.GOOGLE:
+                kept.update((s["url"], s) for s in got if not s.get("offsite") and kept.get(s["url"], s)["source"] == s["source"])
+    sumber.record(seen, os.path.join(OUT, "data", "liputan"), now, MYT)
+    write(seen_path, "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in status) + "\n]\n")
+    onsite = {s["name"] for s in sources if s["use"] == "laman"}
+    cfg["onsite"] = onsite
+    cfg["weight"] = {s["name"]: {"Tinggi": 1.5, "Rendah": -1.5}.get(s["rank"], 0) for s in sources}
+    if not any(r["ok"] for r in status if r["nama"] in onsite):
         sys.exit("No outlet could be reached; the site was left as it is.")
+    kept = {u: s for u, s in kept.items() if s["source"] in onsite}
     stories = [s for s in kept.values() if now - s["date"] < timedelta(days=cfg["keep_days"])]
     write(STORE, json.dumps([{**s, "date": s["date"].isoformat()} for s in stories], ensure_ascii=False))
     print(f"{len(stories)} headlines remembered")

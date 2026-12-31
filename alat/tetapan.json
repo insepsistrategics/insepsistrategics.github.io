@@ -15,7 +15,8 @@
     {"name": "Berita Harian", "url": "https://www.bharian.com.my/feed"},
     {"name": "Harian Metro", "url": "https://www.hmetro.com.my/feed"},
     {"name": "Sinar Harian", "url": "https://www.sinarharian.com.my/rssFeed/211"},
-    {"name": "Malaysiakini", "url": "https://www.malaysiakini.com/rss/my/news.rss"}
+    {"name": "Malaysiakini", "url": "https://www.malaysiakini.com/rss/my/news.rss"},
+    {"name": "Astro Awani", "url": "https://t.me/astroawani"}
   ],
   "skip_url_parts": ["/dunia/", "/sukan/", "/arena/", "/hiburan/", "/rap/", "/global/", "/luar-negara/"]
 }
