@@ -27,7 +27,7 @@ jobs:
       - run: |
           git config user.name "INSEPSI Strategics"
           git config user.email "insepsistrategics@users.noreply.github.com"
-          for f in index.html foto cari data b iklan; do [ -e "$f" ] && git add -A "$f"; done
+          for f in index.html foto cari kredit data b iklan; do [ -e "$f" ] && git add -A "$f"; done
           git diff --cached --quiet && exit 0
           git commit -qm "Kemas kini $(TZ=Asia/Kuala_Lumpur date '+%d/%m/%Y %H.%M')"
           git pull -q --rebase -X theirs && git push -q

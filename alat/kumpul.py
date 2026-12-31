@@ -227,6 +227,13 @@ def render(cfg, stories, now):
         day = "" if d.date() == now.date() else f"{d.day} {MONTHS[d.month - 1]}, "
         return f'{e(s["source"])} <time datetime="{d.isoformat()}">{day}{d:%H.%M}</time>'
 
+    groups = {g["id"]: f for f in library() for g in f.get("gambar", [])}
+
+    def picture(s):
+        f = groups.get(s.get("p"))
+        return (f'<a class="gambar{" orang" if f.get("orang") else ""}" href="{e(s["url"])}" rel="noopener" tabindex="-1" aria-hidden="true">'
+                f'<img src="kecil/{s["p"]}.webp" alt="" width="560" height="294" loading="lazy" decoding="async"></a>') if f else ""
+
     def item(s, tag="h2"):
         desc = f"<p>{e(shorten(s['desc']))}</p>" if s["desc"] else ""
         return (f'<{tag}><a href="{e(s["url"])}" rel="noopener">{e(s["title"])}</a></{tag}>{desc}<div class="meta"><small>{stamp(s)}</small>'
@@ -237,7 +244,7 @@ def render(cfg, stories, now):
     if lead:
         hero = (f'<section class="lead"><figure><img src="foto/{name}" alt="{e(lead["title"])}">'
                 f'<figcaption>Foto: {e(lead["source"])}</figcaption></figure><div>{item(lead)}</div></section>')
-    feed = "".join(f"<article>{item(s)}</article>" for s in stories if s is not lead)
+    feed = "".join(f"<article>{picture(s)}{item(s)}</article>" for s in stories if s is not lead)
     bar = read(os.path.join(HERE, "carian.html"))
     return fill(cfg, now, f'{hero}<div class="feed">{feed}</div>', "", UPDATED_MARK, bar, True), name, data
 
@@ -302,9 +309,18 @@ SENSITIVE = re.compile(r"\b(waran|di?tangkap|tangkap(an)?|tahan(an)?|ditahan|rem
                        r"maut|mati|meninggal|kematian|rogol|cabul|seksual|tunggakan|skandal|penipuan|fitnah|hasutan|bicara|perbicaraan)\b", re.I)
 
 
-def picture(r, library):
-    """The library photo that fits a story best, or None: people and things named in the headline
-    come first, then things in the description. Longer names win over shorter ones inside them."""
+def library():
+    return json.loads(read(os.path.join(HERE, "foto.json")) or "[]")
+
+
+def photo_info(name, groups):
+    """The library entry of one photo: its own credit plus the description of its group, or None."""
+    return next(({**f, **g} for f in groups for g in f.get("gambar", []) if g["id"] == name), None)
+
+
+def subjects(r, library):
+    """The library groups that fit a story, best first: people and things named in the headline,
+    then things in the description. Longer names win over shorter ones inside them."""
     def found(text):
         hits, words = [], sorted(((w, f) for f in library for w in f["kata"]), key=lambda x: -len(x[0]))
         for w, f in words:
@@ -316,17 +332,38 @@ def picture(r, library):
         return not f.get("penuh") or re.search(r"(?<!\w)(" + "|".join(map(re.escape, f["penuh"])) + r")(?!\w)", r["t"] + " " + r["d"], re.I) or \
             any(n.replace(" ", "") in r.get("g", []) for n in f["penuh"])
     title, desc = [f for f in found(r["t"]) if sure(f)], found(r["d"])
+    # "PM" in a headline is Anwar Ibrahim only when the story names him and it is not "bekas PM" or "PM Thailand"
+    if "Anwar Ibrahim" in r["d"] and re.search(r"(?<!bekas )(?<!Bekas )\bPM\b(?! [A-Z])", r["t"]):
+        title += [f for f in library if f["id"] == "anwar"]
     order = [f for f in title if f.get("orang")] + [f for f in title if not f.get("orang")] + [f for f in desc if not f.get("orang")]
     if SENSITIVE.search(r["t"] + " " + r["d"]):
         order = [f for f in order if not f.get("orang")]
-    return order[0] if order else None
+    return list({f["id"]: f for f in order}.values())
+
+
+def assign(rows, groups):
+    """Give every story on the page (r["p"]) a photo. A story keeps the one it has; a new one gets
+    a photo no other story on the page is using, so a photo only repeats when the library runs out."""
+    known = {g["id"] for f in groups for g in f.get("gambar", [])}
+    used = {}
+    for r in rows:
+        if r.get("p") in known and r["p"] not in used:
+            used[r["p"]] = 1
+        else:
+            r["p"] = None
+    general = [f for f in groups if f["id"] in ("umum", "putra", "parlimen", "bendera")]
+    for r in sorted((r for r in rows if not r["p"]), key=lambda r: not subjects(r, groups)):
+        choices = [g["id"] for f in subjects(r, groups) + general for g in f["gambar"]]
+        if choices:
+            r["p"] = min(choices, key=lambda n: used.get(n, 0))
+            used[r["p"]] = used.get(r["p"], 0) + 1
 
 
 def story_page(r):
     e = lambda t: html.escape(t, quote=True)
     d = datetime.fromisoformat(r["w"])
     page = read(os.path.join(HERE, "berita.html"))
-    f = picture(r, json.loads(read(os.path.join(HERE, "foto.json")) or "[]"))
+    f = photo_info(r.get("p"), library())
     image, alt = (f"pratonton/{f['id']}.jpg", f"{f['alt']}") if f else ("pratonton.jpg?v=2", "Logo Insepsi")
     credit = (f'<p class="kredit">Kredit foto pautan: <a href="{e(f["pautan"])}" rel="noopener">{e(f["kredit"])}</a>, '
               f'{e(f["lesen"])}, diubah suai.</p>') if f else ""
@@ -352,6 +389,8 @@ def archive(stories, cfg):
             r = rows.setdefault(s["url"], dict(t=s["title"], d=shorten(s["desc"]), s=s["source"], u=s["url"],
                                                w=s["date"].astimezone(MYT).isoformat(timespec="minutes")))
             r.setdefault("g", tags(s, cfg))
+            if s.get("p"):
+                r["p"] = s["p"]
         added += len(rows)
         for r in rows.values():
             r.setdefault("i", story_id(r["u"]))
@@ -365,6 +404,32 @@ def archive(stories, cfg):
     names = sorted((n[:-5] for n in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d\.json", n)), reverse=True)
     write(os.path.join(folder, "senarai.json"), json.dumps(names) + "\n")
     return added
+
+
+def saved_photos():
+    """{story address: photo} for everything in the archive."""
+    folder = os.path.join(OUT, "data")
+    names = [n for n in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d\.json", n)] if os.path.isdir(folder) else []
+    return {r["u"]: r["p"] for n in sorted(names)[-2:] for r in json.loads(read(os.path.join(folder, n)) or "[]") if r.get("p")}
+
+
+def give_photos(picked, pool, cfg):
+    groups, old = library(), saved_photos()
+    rows = {s["url"]: dict(t=s["title"], d=shorten(s["desc"]), g=tags(s, cfg), p=old.get(s["url"])) for s in picked + pool}
+    shown = [rows[s["url"]] for s in picked]
+    assign(shown, groups)
+    for r in rows.values():
+        if not r["p"]:
+            assign([r], groups)
+    for s in picked + pool:
+        s["p"] = rows[s["url"]]["p"]
+
+
+def credits():
+    e = lambda t: html.escape(t, quote=True)
+    rows = "".join(f'<li>{e(f["alt"])}: <a href="{e(g["pautan"])}" rel="noopener">{e(g["kredit"])}</a>, {e(g["lesen"])}</li>'
+                   for f in library() for g in f.get("gambar", []))
+    return f'<div class="cari"><h1>Kredit foto</h1><p>Foto kecil di laman ini diubah suai daripada karya berikut di Wikimedia Commons.</p><ul>{rows}</ul></div>'
 
 
 def main():
@@ -396,8 +461,9 @@ def main():
         return
 
     pool, _ = relevant(stories, cfg, now)
-    print(f"{archive(pool, cfg)} added to the archive")
     picked = choose(stories, cfg, now)
+    give_photos(picked, pool, cfg)
+    print(f"{archive(pool, cfg)} added to the archive")
     if not picked:
         sys.exit("No matching stories; the page was left as it is.")
     page, name, data = render(cfg, picked, now)
@@ -418,6 +484,7 @@ def main():
     write(os.path.join(OUT, "cari", "index.html"),
           fill(cfg, now, read(os.path.join(HERE, "cari.html")), "../", clock,
                read(os.path.join(HERE, "cari_bar.html"))))
+    write(os.path.join(OUT, "kredit", "index.html"), fill(cfg, now, credits(), "../", clock, ""))
     print(f"{len(picked)} stories on the page")
 
 
