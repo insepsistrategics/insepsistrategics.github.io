@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Insepsi</title>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Insepsi">
+<meta property="og:locale" content="ms_MY">
+<meta property="og:url" content="https://insepsi.my/">
+<meta property="og:title" content="Insepsi: Berita Ringkas Pelbagai Sumber">
+<meta property="og:description" content="Tajuk utama daripada media tempatan, dikemas kini sepanjang hari.">
+<meta property="og:image" content="https://insepsi.my/pratonton.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Insepsi">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Insepsi: tajuk utama berita politik dan semasa Malaysia, dikemas kini sepanjang hari, dengan arkib yang boleh dicari.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sisi:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#000;font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:#00bff2;text-decoration-thickness:3px;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid #00bff2;outline-offset:3px;border-radius:4px}
+h2{margin:0;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.01em;text-wrap:pretty;overflow-wrap:break-word}
+p{margin:8px 0 0;max-width:66ch}
+/* Kepala */
+.atas{--t:clamp(84px,21.5vw,150px);display:flex;justify-content:space-between;height:var(--t);background:#000;color:#fff}
+.atas a{display:flex;align-items:center;padding-left:var(--sisi)}
+.logo{display:block;height:calc(var(--t)*.64);width:auto}
+.logo text{font-size:36px;font-weight:700}
+.biru{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:0 max(var(--sisi),6vw) 0 calc(var(--t)*.75);background:#00bff2;clip-path:polygon(calc(var(--t)*.48) 0,100% 0,100% 100%,0 100%);font-size:calc(var(--t)*.13);line-height:1.04;font-weight:700}
+.jalur{display:flex;align-items:center;justify-content:flex-end;min-height:36px;padding:0 var(--sisi);background:#ccc;font-size:clamp(11.5px,3.1vw,16px);font-weight:600}
+.jalur p{margin:0;max-width:none;white-space:nowrap}
+.jalur i{font-style:normal;margin:0 .45em}
+#buka{display:flex;align-items:center;gap:6px;margin-right:auto;padding:6px 8px 6px 0;border:0;background:none;font-weight:700;cursor:pointer}
+#buka svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+#buka .x,#buka[aria-expanded=true] .k{display:none}
+#buka[aria-expanded=true] .x{display:block}
+/* Carian */
+.bar{background:#000;color:#fff;padding:14px var(--sisi) 18px}
+.bar[hidden]{display:none}
+.bar form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.bar label{font-size:14px;font-weight:800;flex:1 1 170px}
+.bar label:first-child{flex:4 1 260px}
+.bar input,.bar button,#lagi{display:block;width:100%;height:46px;margin-top:5px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#000;font-size:16px;font-weight:500;-webkit-appearance:none;appearance:none}
+.bar button,#lagi{width:auto;padding:0 28px;background:#00bff2;font-weight:800;cursor:pointer}
+.bar input:focus-visible{outline:3px solid #00bff2}
+.bar button:hover{background:#fff}
+#lagi{margin-top:28px}
+#lagi[hidden]{display:none}
+#lagi:hover{background:#ccc}
+/* Berita */
+.lead{margin:12px 12px 0;background:#000;color:#fff;border-radius:10px;overflow:hidden}
+.lead>div{padding:22px 20px}
+.lead h2{font-size:clamp(26px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em}
+.lead p{margin-top:12px;font-size:17px;color:#ccc}
+figure{margin:0;position:relative}
+img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 25%}
+figcaption{position:absolute;right:0;bottom:0;background:#000;color:#fff;padding:5px 12px;font-size:13px;border-top-left-radius:8px}
+.gambar{display:block;margin-bottom:14px;border-radius:8px;overflow:hidden;background:#00bff2}
+.gambar img{height:auto;aspect-ratio:1.905;object-position:50% 50%}
+@media(max-width:660px){.gambar{float:right;width:112px;margin:2px 0 10px 14px}.gambar img{aspect-ratio:1}.gambar.orang img{object-position:86% 50%}.meta{clear:both}}
+.feed{padding:4px var(--sisi) 36px}
+article{padding:20px 0;border-bottom:1px solid #ccc}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+small{font-size:13px;font-weight:500}
+time{margin-left:8px}
+.jalur time{margin:0}
+.kongsi{display:flex;align-items:center;gap:6px;margin:-8px -6px -8px 0;padding:8px 6px;border:0;background:none;font-size:13px;font-weight:700;cursor:pointer}
+.kongsi:hover{text-decoration:underline;text-decoration-color:#00bff2;text-decoration-thickness:3px;text-underline-offset:4px}
+.kongsi svg{width:13px;height:16px;fill:#00bff2}
+/* Cadangan tagar */
+.tagar{display:flex;align-items:center;gap:8px;margin:14px var(--sisi) 0;font-size:14px;font-weight:600;overflow:hidden}
+.tagar b{flex:none;margin-right:4px;font-weight:800}
+.tagar div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+.tagar a{flex:none;padding:6px 12px;border-radius:8px;background:#ccc}
+.tagar a:hover{background:#00bff2;text-decoration:none}
+.tagar a:nth-child(n+21){display:none}
+@media(min-width:861px){.tagar{align-items:baseline;margin-top:18px}.tagar div{flex-wrap:wrap;gap:6px}.tagar a{padding:4px 9px;font-size:12.5px}}
+/* Menu kongsi */
+#menu{position:fixed;inset:auto;margin:0;width:216px;padding:6px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#000;box-shadow:0 8px 28px #0003}
+#menu a,#menu button{display:block;width:100%;padding:10px 12px;border:0;border-radius:6px;background:none;text-align:left;font-size:15px;font-weight:600;cursor:pointer}
+#menu a:hover,#menu button:hover{background:#00bff2;text-decoration:none}
+#menu [hidden]{display:none}
+/* Iklan */
+#iklan{position:fixed;z-index:5;right:12px;bottom:12px;border-radius:10px;overflow:hidden;box-shadow:0 8px 28px #0005}
+#iklan img{width:min(640px,calc(100vw - 24px),calc((100vh - 80px)*4/3));height:auto;aspect-ratio:4/3;object-fit:contain;background:#fff}
+#tutup{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;background:#000;color:#fff;cursor:pointer}
+#tutup:hover{background:#fff;color:#000}
+#tutup:focus-visible{outline-color:#fff;outline-offset:-5px}
+#tutup svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+@media(max-width:660px){#tutup{top:4px;right:4px;width:30px;height:30px}#tutup::after{content:"";position:absolute;inset:-4px -4px -10px -10px}#tutup svg{width:14px;height:14px}}
+/* Arkib */
+.cari{padding:26px var(--sisi) 48px;min-height:50vh}
+.cari h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.cari h3{margin:30px 0 0;padding-bottom:8px;border-bottom:1px solid #ccc;font-size:16px;font-weight:800}
+mark{background:#00bff2;color:#000;border-radius:3px;padding:0 2px}
+footer{background:#000;color:#ccc;font-size:14px}
+.in{padding:28px var(--sisi) 34px;display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;align-items:end}
+.cari li{margin:6px 0;overflow-wrap:anywhere}.cari li a,.in a{text-decoration:underline}
+.in p{margin:0}.in b{color:#fff;font-size:16px;font-weight:800}
+@media(min-width:661px) and (max-width:860px){.feed{columns:2;column-gap:40px}article{break-inside:avoid}}
+@media(min-width:861px){
+:root{--sisi:max(32px,calc((100vw - 1560px)/2))}
+.atas{--t:116px}
+.logo{height:80px}
+.biru{padding-right:var(--sisi);padding-left:110px;font-size:17px;line-height:1.08}
+.jalur{min-height:38px;font-size:15px}
+.bar{padding:10px var(--sisi)}
+.bar form{flex-wrap:nowrap;align-items:center;gap:20px}
+.bar label{display:flex;align-items:center;gap:10px;white-space:nowrap;flex:0 1 auto}
+.bar label:first-child{flex:1 1 auto}
+.bar input,.bar button{height:40px;margin:0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:32px;padding:28px var(--sisi) 40px}
+.lead{grid-column:span 2;grid-row:span 2;margin:0 0 28px;display:flex;flex-direction:column}
+.lead figure{flex:1 1 0;min-height:360px}
+.lead figure img{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+.lead>div{padding:24px 28px 28px}
+.lead h2{font-size:clamp(28px,2.5vw,40px)}
+img{aspect-ratio:16/9}
+.feed{display:contents}
+.feed article{border:0;border-top:1px solid #ccc;padding:14px 0 26px}
+.feed h2{font-size:19px}
+.feed p{font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#hasil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px}
+#hasil h3{grid-column:1/-1}
+}
+@media(min-width:861px) and (max-width:1180px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#hasil{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header><div class="atas"><a href=".././" aria-label="Insepsi, laman utama"><svg class="logo" viewBox="110 50 636 174" aria-hidden="true"><g fill="#fff"><path d="M174.67,51.96h36.67l-64.73,134.61h-36.66L174.67,51.96Z"/><path d="M209.31,96.65h33.92l-4.27,8.94c8.47-6.39,19.76-10.58,31.43-10.58,18.97,0,30.45,9.48,19.07,33.01l-28.32,58.55h-35.38l28.39-58.92c5.43-10.94,5.14-17.32-6.17-17.32-3.83,0-6.72.73-10.74,1.64l-35.74,74.6h-35.38L209.31,96.65Z"/><path d="M274.65,184.75l4.9-10.22c7.43,1.1,15.16,1.64,27.56,1.64,17.33,0,21.88-2.55,25.07-8.94,1.83-3.46,1.2-5.65-.42-7.47-2.92-2.56-7.46-4.38-12.47-6.57-7.47-3.46-14.06-7.66-16.35-14.04-1.94-4.56-1.7-10.03,1.86-17.33,11.76-24.44,34.91-26.08,55.71-26.08,10.03,0,20.56,1.09,27.69,2.73l-4.87,10.03c-7.07-1.09-14.61-1.64-22.27-1.64-12.95,0-18.24,2.56-21.42,8.94-2.13,4.01-1.31,6.2.99,8.21,2.64,2.19,6.77,4.19,11.78,6.38,6.96,3.28,12.47,6.57,15.33,11.13,3.14,4.92,3.43,11.31-1.1,20.61-11.2,23.53-34.94,25.35-63.03,25.35C293.22,187.48,283.64,186.21,274.65,184.75Z"/><path d="M386.01,137.87c15.66-32.46,40.67-42.86,66.2-42.86,28.82,0,39.55,13.86,25.02,44.5-1.35,2.92-2.85,5.66-4.78,8.76h-56.37c-10.06,23.34-4.47,27.9,17.05,27.9,7.85,0,14.9-.54,23.33-1.64l-4.9,10.22c-10.83,2-19.74,2.73-30.32,2.73C387.68,187.48,368.29,174.9,386.01,137.87ZM421.11,137.5h24.99c11.43-24.62,12.65-31.19,2.43-31.19S433.73,111.6,421.11,137.5Z"/><path d="M504.88,181.83l-19.89,41.22h-35.02l60.79-126.4h33.93l-2.63,5.47c7.95-4.74,16.11-7.11,25.96-7.11,24.26,0,30.81,21.52,16.84,50.34-13.45,28.09-32.82,42.86-57.99,42.86C517.38,188.21,509.64,186.02,504.88,181.83ZM550.06,142.61c12.09-25.17,10.31-33.92-1.36-33.92-3.11,0-6.32.54-9.44,1.46l-30.27,63.47c2,.91,5.53,1.46,8.63,1.46C528.93,175.08,537.62,168.51,550.06,142.61Z"/><path d="M575.19,184.75l4.91-10.22c7.43,1.1,15.16,1.64,27.56,1.64,17.33,0,21.88-2.55,25.07-8.94,1.83-3.46,1.2-5.65-.42-7.47-2.93-2.56-7.46-4.38-12.47-6.57-7.47-3.46-14.06-7.66-16.35-14.04-1.95-4.56-1.7-10.03,1.86-17.33,11.76-24.44,34.91-26.08,55.71-26.08,10.03,0,20.55,1.09,27.69,2.73l-4.87,10.03c-7.07-1.09-14.61-1.64-22.27-1.64-12.95,0-18.24,2.56-21.42,8.94-2.13,4.01-1.31,6.2.99,8.21,2.64,2.19,6.77,4.19,11.78,6.38,6.96,3.28,12.47,6.57,15.33,11.13,3.14,4.92,3.43,11.31-1.1,20.61-11.21,23.53-34.94,25.35-63.03,25.35C593.77,187.48,584.19,186.21,575.19,184.75Z"/><path d="M710.1,96.65h35.38l-43.19,89.92h-35.38L710.1,96.65Z"/><text x="228.88" y="78.52">Ringkas &amp; Padat</text></g></svg></a><div class="biru"><span>Berita</span><span>Ringkas</span><span>Pelbagai</span><span>Sumber</span></div></div><div class="jalur"><p>31 DISEMBER 2026<i>|</i>KHAMIS<i>|</i><time id="masa" title="Kemas kini terakhir">10.09 PM</time></p></div></header>
+<nav class="tagar" aria-label="Cadangan tagar"><b>Cadangan</b><div id="tagar"><a href="../cari/?q=%23AbangJohari">#AbangJohari</a><a href="../cari/?q=%23ADUN">#ADUN</a><a href="../cari/?q=%23Agong">#Agong</a><a href="../cari/?q=%23AhmadZahid">#AhmadZahid</a><a href="../cari/?q=%23Amanah">#Amanah</a><a href="../cari/?q=%23AnthonyLoke">#AnthonyLoke</a><a href="../cari/?q=%23AnwarIbrahim">#AnwarIbrahim</a><a href="../cari/?q=%23BarisanNasional">#BarisanNasional</a><a href="../cari/?q=%23DrSam">#DrSam</a><a href="../cari/?q=%23Ekonomi">#Ekonomi</a><a href="../cari/?q=%23HamzahZainudin">#HamzahZainudin</a><a href="../cari/?q=%23Islam">#Islam</a><a href="../cari/?q=%23JohariGhani">#JohariGhani</a><a href="../cari/?q=%23Kabinet">#Kabinet</a><a href="../cari/?q=%23KerajaanMadani">#KerajaanMadani</a><a href="../cari/?q=%23KerajaanPerpaduan">#KerajaanPerpaduan</a><a href="../cari/?q=%23KhaledNordin">#KhaledNordin</a><a href="../cari/?q=%23KonsensusNasionalBaharu">#KonsensusNasionalBaharu</a><a href="../cari/?q=%23KosSaraHidup">#KosSaraHidup</a><a href="../cari/?q=%23Mahathir">#Mahathir</a><a href="../cari/?q=%23MenteriBesar">#MenteriBesar</a><a href="../cari/?q=%23Parlimen">#Parlimen</a><a href="../cari/?q=%23PAS">#PAS</a><a href="../cari/?q=%23Pembangkang">#Pembangkang</a><a href="../cari/?q=%23Perak">#Perak</a><a href="../cari/?q=%23PerhimpunanAgungUMNO">#PerhimpunanAgungUMNO</a><a href="../cari/?q=%23PerikatanNasional">#PerikatanNasional</a><a href="../cari/?q=%23PKR">#PKR</a><a href="../cari/?q=%23Politik">#Politik</a><a href="../cari/?q=%23PRN">#PRN</a><a href="../cari/?q=%23PRU16">#PRU16</a><a href="../cari/?q=%23RombakanKabinet">#RombakanKabinet</a><a href="../cari/?q=%23Saarani">#Saarani</a><a href="../cari/?q=%23Sabah">#Sabah</a><a href="../cari/?q=%23Sarawak">#Sarawak</a><a href="../cari/?q=%23SPR">#SPR</a><a href="../cari/?q=%23Terengganu">#Terengganu</a><a href="../cari/?q=%23TitahAgong">#TitahAgong</a><a href="../cari/?q=%23UMNO">#UMNO</a><a href="../cari/?q=%23WanSaiful">#WanSaiful</a></div></nav>
+<script>{const t=document.getElementById('tagar'),a=[...t.children];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}t.append(...a)}</script>
+<main class=""><div class="cari"><h1>Kredit foto</h1><p>Foto kecil di laman ini diubah suai daripada karya berikut di Wikimedia Commons.</p><ul><li>Anwar Ibrahim: <a href="https://commons.wikimedia.org/wiki/File:2025_Anwar_Ibrahim_(cropped).jpg" rel="noopener">Lula Oficial</a>, CC BY-SA 4.0</li><li>Anwar Ibrahim: <a href="https://commons.wikimedia.org/wiki/File:Secretary_Blinken_Meets_with_Malaysian_Prime_Minister_(54055931652).jpg" rel="noopener">U.S. Department of State from United States</a>, Public domain</li><li>Anwar Ibrahim: <a href="https://commons.wikimedia.org/wiki/File:PM_of_Malaysia_Anwar_Ibrahim_meeting_with_PM_of_Japan_Fumio_Kishida_(2024).jpg" rel="noopener">首相官邸ホームページ</a>, CC BY 4.0</li><li>Anwar Ibrahim: <a href="https://commons.wikimedia.org/wiki/File:PM_meets_the_Prime_Minister_of_Malaysia,_Mr._Dato%E2%80%99_Seri_Anwar_bin_Ibrahim_at_Hyderabad_House,_in_New_Delhi_on_August_20,_2024.jpg" rel="noopener">Prime Minister&#x27;s Office</a>, GODL-India</li><li>Ahmad Zahid Hamidi: <a href="https://commons.wikimedia.org/wiki/File:Rumah_Terbuka_Tahun_Baru_Cina_MCA_2026_20260217_102810_(Ahmad_Zahid_Hamidi).jpg" rel="noopener">Taufik</a>, CC0</li><li>Hamzah Zainudin: <a href="https://commons.wikimedia.org/wiki/File:Hamzah_Zainudin_2024-11-17.jpg" rel="noopener">Ong Kai Jin</a>, CC BY 4.0</li><li>Anthony Loke: <a href="https://commons.wikimedia.org/wiki/File:Anthony_Loke_(portrait,_4to3).jpg" rel="noopener">C.W. Tan</a>, CC BY-SA 4.0</li><li>Muhyiddin Yassin: <a href="https://commons.wikimedia.org/wiki/File:Muhyiddin_Yassin,_2020_(format_4to3_portrait_closeup2).jpg" rel="noopener">Universiti Malaysia Sarawak</a>, CC BY 2.0</li><li>Abdul Hadi Awang: <a href="https://commons.wikimedia.org/wiki/File:Abdul_Hadi_Awang_2026.jpg" rel="noopener">Aremerare</a>, CC BY 4.0</li><li>Mahathir Mohamad: <a href="https://commons.wikimedia.org/wiki/File:HE_Dr_Mahathir_bin_Mohamad,_Prime_Minister_of_Malaysia_at_Chatham_House_in_October_2018.jpg" rel="noopener">Chatham House</a>, CC BY 2.0</li><li>Mohamed Khaled Nordin: <a href="https://commons.wikimedia.org/wiki/File:Lawatan_Rasmi_Dato%27_Seri_Mohamed_Khaled_Bin_Nordin,_Menteri_Pendidikan_Tinggi_ke_UNIMAS_(cropped).jpg" rel="noopener">Universiti Malaysia Sarawak</a>, CC BY 2.0</li><li>Dewan Rakyat, Parlimen Malaysia: <a href="https://commons.wikimedia.org/wiki/File:Bahagian_dalaman_Parlimen_Malaysia_(133).jpg" rel="noopener">WAqil (WMYS)</a>, CC BY-SA 4.0</li><li>Dewan Rakyat, Parlimen Malaysia: <a href="https://commons.wikimedia.org/wiki/File:Bahagian_dalaman_Parlimen_Malaysia_(145).jpg" rel="noopener">WAqil (WMYS)</a>, CC BY-SA 4.0</li><li>Dewan Rakyat, Parlimen Malaysia: <a href="https://commons.wikimedia.org/wiki/File:Bahagian_dalaman_Parlimen_Malaysia_(152).jpg" rel="noopener">WAqil (WMYS)</a>, CC BY-SA 4.0</li><li>Dewan Rakyat, Parlimen Malaysia: <a href="https://commons.wikimedia.org/wiki/File:Bahagian_dalaman_Parlimen_Malaysia_(124).jpg" rel="noopener">WAqil (WMYS)</a>, CC BY-SA 4.0</li><li>Dewan Rakyat, Parlimen Malaysia: <a href="https://commons.wikimedia.org/wiki/File:Bahagian_dalaman_Parlimen_Malaysia_(128).jpg" rel="noopener">WAqil (WMYS)</a>, CC BY-SA 4.0</li><li>Bangunan Perdana Putra, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Main_Avenue_towards_the_Perdana_Putra_(2022)_-_IMG_02.jpg" rel="noopener">Chainwit.</a>, CC BY 4.0</li><li>Bangunan Perdana Putra, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Perdana_Putra_Putrajaya_Malaysia.jpg" rel="noopener">Philip Nalangan</a>, CC BY 4.0</li><li>Bangunan Perdana Putra, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Hill_and_Perdana_Putra_as_seen_from_Putra_Mosque_(2022)_-_IMG_03.jpg" rel="noopener">Chainwit.</a>, CC BY 4.0</li><li>Bangunan Perdana Putra, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Hill_and_Perdana_Putra_as_seen_from_Putra_Mosque_(2022)_-_IMG_01.jpg" rel="noopener">Chainwit.</a>, CC BY 4.0</li><li>Masjid Putra, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Putra_Mosque_in_sunset.jpg" rel="noopener">Dlinemedia</a>, CC BY-SA 4.0</li><li>Masjid Putra, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Masjid_Putra_-_Main_Prayer_Hall.jpg" rel="noopener">Slices of Light</a>, CC BY-SA 4.0</li><li>Jalur Gemilang: <a href="https://commons.wikimedia.org/wiki/File:Johor_Bahru_and_Malaysia_flags.jpg" rel="noopener">Ralff Nestor Nacor</a>, CC BY-SA 4.0</li><li>Ahmad Samsuri Mokhtar: <a href="https://commons.wikimedia.org/wiki/File:Dato%27_Seri_Ir._Dr._Sam_Berpakaian_Long_Suit_(cropped).jpg" rel="noopener">Team Photographer MB</a>, CC0</li><li>Rafizi Ramli: <a href="https://commons.wikimedia.org/wiki/File:Rafizi_Ramli_in_August_2023.jpg" rel="noopener">U.S. Embassy Kuala Lumpur</a>, Public domain</li><li>Takiyuddin Hassan: <a href="https://commons.wikimedia.org/wiki/File:TakiyuddinHassan.jpg" rel="noopener">Anne4321</a>, CC BY-SA 4.0</li><li>Istana Kehakiman, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Direct_view_of_the_front_of_Palace_of_Justice,_Putrajaya.jpg" rel="noopener">Wolfiewhite</a>, CC0</li><li>Istana Kehakiman, Putrajaya: <a href="https://commons.wikimedia.org/wiki/File:Angled_view_of_the_front_of_Palace_of_Justice,_Putrajaya.jpg" rel="noopener">Wolfiewhite</a>, CC0</li><li>Istana Negara, Kuala Lumpur: <a href="https://commons.wikimedia.org/wiki/File:Istana_Negara,_Kuala_Lumpur,_2023_(01).jpg" rel="noopener">Bahnfrend</a>, CC BY-SA 4.0</li><li>Istana Negara, Kuala Lumpur: <a href="https://commons.wikimedia.org/wiki/File:Istana_Negara_17.jpg" rel="noopener">EmpAhmadK</a>, CC BY-SA 4.0</li><li>Istana Negara, Kuala Lumpur: <a href="https://commons.wikimedia.org/wiki/File:Istana_Negara_28.jpg" rel="noopener">EmpAhmadK</a>, CC BY-SA 4.0</li><li>Kuala Lumpur: <a href="https://commons.wikimedia.org/wiki/File:Petronas_Towers_viewed_from_Kuala_Lumpur_Tower,_Malaysia,_20250820_1528_2505.jpg" rel="noopener">Jakub Hałun</a>, CC BY 4.0</li><li>Kuala Lumpur: <a href="https://commons.wikimedia.org/wiki/File:KLCC_view_from_Ombak_KLCC_20260905_(1).jpg" rel="noopener">DvTor8303</a>, CC0</li><li>Kuala Lumpur: <a href="https://commons.wikimedia.org/wiki/File:Petronas_Towers_(24403756704).jpg" rel="noopener">cloud.shepherd</a>, CC BY 2.0</li><li>Kuala Lumpur: <a href="https://commons.wikimedia.org/wiki/File:Views_from_Kuala_Lumpur_Tower_2023_08.jpg" rel="noopener">Pangalau</a>, CC BY-SA 4.0</li></ul></div></main>
+<footer><div class="in"><p>Tajuk, ringkasan dan foto utama milik penerbit asal;<br>klik tajuk untuk laporan penuh. <a href="../kredit/">Kredit foto</a></p><p><b>Dibangunkan oleh INSEPSI Strategics</b></p></div></footer>
+<div id="menu" popover><a data-k="wa" target="_blank" rel="noopener">WhatsApp</a><a data-k="tg" target="_blank" rel="noopener">Telegram</a><a data-k="fb" target="_blank" rel="noopener">Facebook</a><a data-k="x" target="_blank" rel="noopener">X</a><button type="button" id="salin">Salin pautan</button><button type="button" id="lain" hidden>Aplikasi lain…</button></div>
+<script>
+{
+const menu = document.getElementById('menu'), salin = document.getElementById('salin'), lain = document.getElementById('lain');
+let url, title;
+addEventListener('click', e => {
+  const b = e.target.closest('.kongsi'); if (!b) return;
+  url = 'https://insepsi.my/b/' + b.dataset.i + '/';
+  title = b.closest('article,.lead').querySelector('h2').textContent;
+  const u = encodeURIComponent(url), t = encodeURIComponent(title);
+  const to = {wa: `https://wa.me/?text=${encodeURIComponent(title + '\n' + url)}`, tg: `https://t.me/share/url?url=${u}&text=${t}`,
+    fb: `https://www.facebook.com/sharer/sharer.php?u=${u}`, x: `https://twitter.com/intent/tweet?url=${u}&text=${t}`};
+  for (const a of menu.querySelectorAll('a')) a.href = to[a.dataset.k];
+  salin.textContent = 'Salin pautan'; lain.hidden = !navigator.share;
+  menu.showPopover();
+  const r = b.getBoundingClientRect(), h = menu.offsetHeight, w = menu.offsetWidth;
+  menu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+  menu.style.top = Math.max(8, r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6) + 'px';
+});
+menu.addEventListener('click', e => { if (e.target.closest('a')) menu.hidePopover(); });
+salin.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(url); salin.textContent = 'Pautan disalin'; } catch { prompt('Salin pautan ini:', url); }
+});
+lain.addEventListener('click', () => { menu.hidePopover(); navigator.share({title, url}).catch(() => {}); });
+addEventListener('scroll', () => { if (menu.matches(':popover-open')) menu.hidePopover(); }, {passive: true});
+}
+</script>
+</body></html>
