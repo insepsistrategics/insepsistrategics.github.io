@@ -1,0 +1,12 @@
+<aside id="iklan" aria-label="Iklan" data-fail="{{FAIL}}"><button type="button" id="lipat" aria-expanded="true" aria-controls="gambar">Iklan<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><img id="gambar" src="iklan/{{FAIL}}" alt="Iklan" width="640" height="480"></aside>
+<script>
+{
+const box = document.getElementById('iklan'), b = document.getElementById('lipat'), img = document.getElementById('gambar');
+// A folded advert stays folded until a new one appears.
+let folded; try { folded = localStorage.iklan === box.dataset.fail; } catch {}
+const set = shut => { img.hidden = shut; b.setAttribute('aria-expanded', !shut); b.setAttribute('aria-label', shut ? 'Buka iklan' : 'Lipat iklan'); };
+set(!!folded);
+b.addEventListener('click', () => { const shut = !img.hidden; set(shut); try { shut ? localStorage.iklan = box.dataset.fail : localStorage.removeItem('iklan'); } catch {} });
+img.addEventListener('error', () => box.remove());
+}
+</script>

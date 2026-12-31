@@ -198,7 +198,7 @@ def fill(cfg, now, main, root, updated, bar, home=False):
     page = read(os.path.join(HERE, "templat.html"))
     for k, v in dict(TITLE=html.escape(cfg["title"]), DATE=f"{now.day} {MONTHS[now.month - 1].upper()} {now.year}",
                      DAY=DAYS[now.weekday()], BUKA=read(os.path.join(HERE, "buka.html")) if home else "",
-                     KELAS="grid" if home else "", BAR=bar, ROOT=root, UPDATED=updated, MAIN=main).items():
+                     KELAS="grid" if home else "", IKLAN=advert(cfg) if home else "", BAR=bar, ROOT=root, UPDATED=updated, MAIN=main).items():
         page = page.replace("{{" + k + "}}", v)
     return page
 
@@ -240,6 +240,46 @@ def render(cfg, stories, now):
     feed = "".join(f"<article>{item(s)}</article>" for s in stories if s is not lead)
     bar = read(os.path.join(HERE, "carian.html"))
     return fill(cfg, now, f'{hero}<div class="feed">{feed}</div>', "", UPDATED_MARK, bar, True), name, data
+
+
+def newest_ad(folder):
+    """(file name, bytes) of the picture added or changed last in a public Drive folder, or None if it is empty."""
+    page = get(f"https://drive.google.com/drive/folders/{folder}")[0].decode("utf-8", "replace")
+    found = re.search(r"window\['_DRIVE_ivd'\] = '(.*?)';", page, re.S)
+    if not found:
+        raise ValueError("the Drive folder could not be read")
+    text = re.sub(r"\\x([0-9a-f]{2})", lambda m: chr(int(m[1], 16)), found[1])
+    rows = json.loads(re.sub(r"\\(['\\/])", r"\1", text))[0] or []
+    pictures = [r for r in rows if folder in (r[1] or []) and r[3] in ("image/png", "image/jpeg", "image/webp", "image/gif")]
+    if not pictures:
+        return None
+    best = max(pictures, key=lambda r: max(r[9] or 0, r[10] or 0))
+    data, kind = get(f"https://drive.usercontent.google.com/download?id={best[0]}&export=download", 5_000_001)
+    if kind != best[3] or len(data) > 5_000_000:
+        raise ValueError(f"{best[2]} is not a picture under 5 MB")
+    return hashlib.sha256(data).hexdigest()[:16] + "." + kind.split("/")[1].replace("jpeg", "jpg"), data
+
+
+def advert(cfg):
+    """HTML of the advert popup. If Drive cannot be reached, the previous advert stays."""
+    folder = os.path.join(OUT, "iklan")
+    old = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    try:
+        ad = newest_ad(cfg["ad_folder"])
+    except Exception as e:
+        print(f"FAIL advert ({e}); keeping the previous one", file=sys.stderr)
+        name = old[0] if old else None
+    else:
+        name = ad and ad[0]
+        if ad and name not in old:
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, name), "wb") as f:
+                f.write(ad[1])
+        for f in old:
+            if f != name:
+                os.remove(os.path.join(folder, f))
+        print("Advert:", name)
+    return read(os.path.join(HERE, "iklan.html")).replace("{{FAIL}}", name) if name else ""
 
 
 def read(path):
