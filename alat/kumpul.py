@@ -20,8 +20,11 @@ UPDATED_MARK = "@@MASA@@"
 DAYS = ["ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU", "AHAD"]
 ARROW = '<svg viewBox="0 0 59.5 76" aria-hidden="true"><path d="M0 0h41l18.5 38L41 76H0l18.5-38z"/></svg>'
 UA = "Mozilla/5.0 (compatible; HeadlineCollector/1.0)"
-MONTHS = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos",
-          "September", "Oktober", "November", "Disember"]
+MONTHS = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"]
+
+
+def ampm(d):
+    return f"{d.hour % 12 or 12}.{d:%M} {'AM' if d.hour < 12 else 'PM'}"
 
 
 def get(url, limit=4_000_000):
@@ -278,7 +281,7 @@ def render(cfg, stories, slides, now):
     def stamp(s):
         d = s["date"].astimezone(MYT)
         day = "" if d.date() == now.date() else f"{d.day} {MONTHS[d.month - 1]}, "
-        return f'{e(s["source"])} <time datetime="{d.isoformat()}">{day}{d:%H.%M}</time>'
+        return f'{e(s["source"])} <time datetime="{d.isoformat()}">{day}{ampm(d)}</time>'
 
     groups = {g["id"]: f for f in library() for g in f.get("gambar", [])}
 
@@ -425,7 +428,7 @@ def story_page(r):
     credit = (f'<p class="kredit">Kredit foto pautan: <a href="{e(f["pautan"])}" rel="noopener">{e(f["kredit"])}</a>, '
               f'{e(f["lesen"])}, diubah suai.</p>') if f else ""
     for k, v in dict(IMEJ=image, ALT=e(alt), KREDIT=credit, I=r["i"], T=e(r["t"]), RINGKAS=e(shorten(r["d"], 120) or f"Berita daripada {r['s']}."), D=f"<p>{e(r['d'])}</p>" if r["d"] else "",
-                     S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {d:%H.%M}", U=e(r["u"])).items():
+                     S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {ampm(d)}", U=e(r["u"])).items():
         page = page.replace("{{" + k + "}}", v)
     write(os.path.join(OUT, "b", r["i"], "index.html"), page)
 
@@ -538,7 +541,7 @@ def main():
     folder = os.path.join(OUT, "foto")
     for old in set(os.listdir(folder) if os.path.isdir(folder) else []) - {s["foto"] for s in slides}:
         os.remove(os.path.join(folder, old))
-    clock = f"{now.hour % 12 or 12}.{now:%M} {'AM' if now.hour < 12 else 'PM'}"
+    clock = ampm(now)
     write(index, page.replace(UPDATED_MARK, clock))
     write(os.path.join(OUT, "cari", "index.html"),
           fill(cfg, now, read(os.path.join(HERE, "cari.html")), "../", clock,

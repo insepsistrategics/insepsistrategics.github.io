@@ -2,7 +2,8 @@
 <script>
 {
 const $ = id => document.getElementById(id), PAGE = 40;
-const BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const BULAN = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const jam = w => { const h = +w.slice(11, 13); return `${h % 12 || 12}.${w.slice(14, 16)} ${h < 12 ? 'AM' : 'PM'}`; };
 const HARI = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 const el = (tag, text) => { const n = document.createElement(tag); if (text) n.textContent = text; return n; };
 const day = d => { const [y, m, n] = d.split('-').map(Number); return `${HARI[new Date(y, m - 1, n).getDay()]}, ${n} ${BULAN[m - 1]} ${y}`; };
@@ -22,7 +23,7 @@ function card(r, words) {
   if (/^https?:\/\//.test(r.u)) link.href = r.u;
   link.rel = 'noopener'; h.append(link); a.append(h);
   if (r.d) a.append(marked('p', r.d, words));
-  const s = el('small', r.s + ' '), t = el('time', r.w.slice(11, 16).replace(':', '.'));
+  const s = el('small', r.s + ' '), t = el('time', jam(r.w));
   t.dateTime = r.w; s.append(t);
   const m = el('div'), k = el('button'); m.className = 'meta'; k.className = 'kongsi'; k.type = 'button'; k.dataset.i = r.i;
   k.setAttribute('aria-label', 'Kongsi: ' + r.t); k.innerHTML = 'KONGSI<svg viewBox="0 0 59.5 76" aria-hidden="true"><path d="M0 0h41l18.5 38L41 76H0l18.5-38z"/></svg>';
