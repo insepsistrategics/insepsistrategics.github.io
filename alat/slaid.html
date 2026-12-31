@@ -1,19 +1,25 @@
 <div class="kawal"><div class="titik"></div><button type="button" class="undur" aria-label="Berita utama sebelumnya">{{ARROW}}</button><button type="button" class="maju" aria-label="Berita utama seterusnya">{{ARROW}}</button></div>
 <script>{
 const box = document.querySelector('.slaidan'), all = [...box.children], dots = document.querySelector('.titik'), lead = box.parentElement;
-let now = 0, timer;
+let now = 0;
 const load = i => { const m = all[i % all.length].querySelector('img[data-src]'); if (m) { m.src = m.dataset.src; m.removeAttribute('data-src'); } };
 const mark = i => { now = i; load(i); load(i + 1); [...dots.children].forEach((d, n) => d.setAttribute('aria-current', n === i)); all.forEach((s, n) => { s.inert = n !== i; }); };
 const go = i => { i = (i + all.length) % all.length; load(i); box.scrollTo({left: i * box.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'}); };
-const stop = () => { clearInterval(timer); timer = 0; };
 all.forEach((s, i) => { const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Berita utama ' + (i + 1)); d.onclick = () => go(i); dots.append(d); });
 document.querySelector('.undur').onclick = () => go(now - 1);
 document.querySelector('.maju').onclick = () => go(now + 1);
 box.addEventListener('scroll', () => { const i = Math.round(box.scrollLeft / box.clientWidth); if (i !== now && all[i]) mark(i); }, {passive: true});
 addEventListener('resize', () => box.scrollTo({left: now * box.clientWidth, behavior: 'instant'}));
-/* Bergerak sendiri sehingga pembaca menyentuh, mengklik atau menggunakan papan kekunci. */
-for (const t of ['pointerdown', 'keydown', 'focusin']) lead.addEventListener(t, stop, {passive: true});
-let over = false; lead.addEventListener('mouseenter', () => { over = true; }); lead.addEventListener('mouseleave', () => { over = false; });
+/* Bergerak sendiri setiap 5 saat; berhenti seketika apabila pembaca menggunakannya, kemudian bersambung. */
+let next = Date.now() + 5000;
+const wait = ms => { next = Math.max(next, Date.now() + ms); };
+for (const t of ['pointerdown', 'touchmove', 'keydown']) lead.addEventListener(t, () => wait(8000), {passive: true});
+lead.addEventListener('pointermove', () => wait(4000), {passive: true});
 mark(0);
-if (!matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(() => { if (!document.hidden && !over && lead.getBoundingClientRect().bottom > 150) go(now + 1); }, 7000);
+setInterval(() => {
+  if (Date.now() < next) return;
+  const busy = document.hidden || lead.getBoundingClientRect().bottom < 150 || document.querySelector('#menu:popover-open,dialog[open]') || box.contains(document.activeElement);
+  if (busy) { wait(2000); return; }
+  next = Date.now() + 5000; go(now + 1);
+}, 250);
 }</script>
