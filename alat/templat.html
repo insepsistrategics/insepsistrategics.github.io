@@ -104,11 +104,21 @@ time{margin-left:8px}
 .kongsi:hover{text-decoration:underline;text-decoration-color:#00bff2;text-decoration-thickness:2px;text-underline-offset:4px}
 .kongsi svg{width:11px;height:14px;fill:#00bff2}
 /* Langganan */
-.langgan{padding:14px 0}
-#langgan{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 11px;border:0;border-radius:8px;background:#00bff2;font-size:14px;font-weight:700;cursor:pointer}
-#langgan:hover{background:#000;color:#fff}
-#langgan svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#langgan:focus-visible,#borang-langgan :focus-visible{outline:3px solid #000;outline-offset:2px}
+.langgan{margin:0 calc(var(--sisi)*-1)}
+#langgan{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 var(--sisi);border:0;background:#00bff2;color:#000;font-size:15px;font-weight:800;letter-spacing:-.01em;text-align:left;white-space:nowrap;cursor:pointer}
+#langgan>svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#langgan b{display:flex;align-items:center;gap:7px;height:32px;margin-left:auto;padding:0 12px 0 14px;border-radius:8px;background:#000;color:#fff;font-size:12px;font-weight:800;letter-spacing:.03em}
+#langgan b svg{width:11px;height:14px;fill:#00bff2}
+#langgan:hover b{background:#333}
+.gerak i{display:inline-block;overflow:hidden;padding:5px 0;margin:-5px 0;vertical-align:top}
+.gerak u{display:inline-block;font-style:normal;text-decoration:none;animation:naik 6s calc(var(--n)*.14s) cubic-bezier(.2,.8,.2,1) infinite backwards}
+#langgan b svg{animation:tolak 6s 1s ease-in-out infinite}
+@keyframes naik{0%{transform:translateY(150%)}9%,88%{transform:none}96%,100%{transform:translateY(-150%)}}
+@keyframes tolak{0%,14%,28%,100%{transform:none}7%,21%{transform:translateX(4px)}}
+@keyframes pudar{0%,100%{opacity:0}10%,90%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gerak u{animation-name:pudar}#langgan b svg{animation:none}}
+@media(max-width:400px){#langgan{gap:7px;font-size:14px}#langgan>svg{width:20px;height:20px}#langgan b{padding:0 9px 0 11px;font-size:11px}}
+#langgan:focus-visible{outline:3px solid #000;outline-offset:-3px}#borang-langgan :focus-visible{outline:3px solid #000;outline-offset:2px}
 #borang-langgan{width:280px;max-width:calc(100vw - 32px);padding:38px 16px 16px;border:0;border-radius:10px;background:#00bff2;color:#000;box-shadow:0 8px 28px #0005}
 #borang-langgan::backdrop{background:#0006}
 #borang-langgan form{display:grid;gap:8px}#borang-langgan form[hidden],.madu{display:none!important}
@@ -154,7 +164,7 @@ footer{background:#000;color:#ccc;font-size:14px}
 .logo{height:calc(var(--t)*.69)}
 .biru{padding-right:var(--sisi);padding-left:calc(var(--t)*.95);font-size:calc(var(--t)*.147);line-height:1.08}
 .jalur{font-size:15px}
-.langgan{grid-column:1/-1;padding:0 0 26px}
+.langgan{grid-column:1/-1;margin-bottom:28px}
 .bar{padding:10px var(--sisi)}
 .bar form{flex-wrap:nowrap;align-items:center;gap:20px}
 .bar label{display:flex;align-items:center;gap:10px;white-space:nowrap;flex:0 1 auto}
