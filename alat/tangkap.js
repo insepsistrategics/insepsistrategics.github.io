@@ -9,22 +9,15 @@ const {chromium} = require('playwright'), path = require('path');
     const p = await b.newPage({viewport: {width: 540, height: 960}, deviceScaleFactor: 2});
     await p.goto(/^https?:/.test(page) ? page : 'file://' + path.resolve(page), {timeout: 40000});
     await p.addStyleTag({content: `
-      .bar,#buka,.lead p,.feed p,footer p:not(.site):not(:last-child){display:none!important}
+      .bar,#buka,.kongsi,.tag,.lead p,.feed p,footer p:not(.site):not(:last-child){display:none!important}
       .lead h2{font-size:31px}.lead>div{padding:18px 24px}
       img{height:240px}.feed{columns:1;padding:4px 24px 8px}
-      article{padding:13px 0}article:last-child{border:0}h2{font-size:21px}small{margin-top:5px;font-size:14px}
+      article{padding:13px 0}article:last-child{border:0}h2{font-size:21px}.atas{--t:88px}.jalur{min-height:32px}.meta{margin-top:5px}small{font-size:14px}
       .in{padding:14px 24px;flex-wrap:nowrap;align-items:center}.in p{white-space:nowrap;margin:0}`});
     const ok = await p.evaluate(async () => {
       const f = await Promise.all([400, 500, 800].map(w => document.fonts.load(w + ' 20px "Plus Jakarta Sans"')));
       await document.fonts.ready;
       const i = document.querySelector('.lead img'); if (i) await i.decode();
-      // Compact masthead: same logo and slanted panel, date on one line.
-      const svg = document.querySelector('header svg'), t = c => svg.querySelector(c).textContent.trim();
-      const logo = svg.querySelector('g').outerHTML.replace(/<text[\s\S]*?<\/text>/g, '');
-      const when = `${t('.d')} ${t('.m')} ${t('.y')}`, upd = t('.e');
-      svg.setAttribute('viewBox', '0 0 1280 200');
-      svg.innerHTML = `<path d="M0 0h1280v200H0z"/><path fill="#00bff2" d="M634 200 730 0H1280v200z"/><g transform="translate(-36 -38) scale(.8)">${logo}</g>`
-        + `<text x="1224" y="92" style="font-size:48px;transform:none">${when}</text><text x="1224" y="150" style="font-size:42px;transform:none">${upd}</text>`;
       const site = document.createElement('p'); site.className = 'site'; site.innerHTML = '<b>insepsi.my</b>'; document.querySelector('.in').prepend(site);
       const a = [...document.querySelectorAll('.feed article')];
       while (a.length > 1 && document.body.scrollHeight > 960) a.pop().remove();

@@ -1,8 +1,8 @@
-<div class="bar" id="carian" hidden><form action="cari/" role="search"><label for="q">Cari berita lepas<input id="q" name="q" type="search" placeholder="Contoh: kabinet, masjid, UMNO"></label><label for="tarikh">Tarikh<input id="tarikh" name="tarikh" type="date"></label><button>Cari</button></form></div><button id="buka" type="button" aria-label="Cari berita lepas" aria-expanded="false" aria-controls="carian"><svg class="k" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+<div class="bar" id="carian" hidden><form action="cari/" role="search"><label for="q">Cari berita lepas<input id="q" name="q" type="search" placeholder="Contoh: kabinet, masjid, UMNO"></label><label for="tarikh">Tarikh<input id="tarikh" name="tarikh" type="date"></label><button>Cari</button></form></div>
 <script>
 {
 const b = document.getElementById('buka'), c = document.getElementById('carian');
-const set = open => { c.hidden = !open; b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', open ? 'Tutup carian' : 'Cari berita lepas'); if (open) document.getElementById('q').focus(); };
+const set = open => { c.hidden = !open; b.setAttribute('aria-expanded', open); if (open) document.getElementById('q').focus(); };
 b.addEventListener('click', () => set(c.hidden));
 addEventListener('keydown', e => { if (e.key === 'Escape' && !c.hidden) { set(false); b.focus(); } });
 }

@@ -17,6 +17,8 @@ OUT = os.environ.get("OUT_DIR", os.path.dirname(HERE))
 STORE = os.environ.get("STORE", os.path.join(OUT, "simpanan.json"))
 MYT = timezone(timedelta(hours=8))
 UPDATED_MARK = "@@MASA@@"
+DAYS = ["ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU", "AHAD"]
+ARROW = '<svg viewBox="0 0 59.5 76" aria-hidden="true"><path d="M0 0h41l18.5 38L41 76H0l18.5-38z"/></svg>'
 UA = "Mozilla/5.0 (compatible; HeadlineCollector/1.0)"
 MONTHS = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos",
           "September", "Oktober", "November", "Disember"]
@@ -192,15 +194,26 @@ def photo(stories):
     return None, "", b""
 
 
-def fill(cfg, now, main, root, updated):
-    month = MONTHS[now.month - 1].upper()
-    with open(os.path.join(HERE, "templat.html"), encoding="utf-8") as f:
-        page = f.read()
-    for k, v in dict(TITLE=html.escape(cfg["title"]), DATE=f"{now.day} {month} {now.year}", DAY=str(now.day),
-                     MONTH=month, YEAR=str(now.year), LONG="long" if len(month) > 8 else "",
-                     ROOT=root, UPDATED=updated, MAIN=main).items():
+def fill(cfg, now, main, root, updated, bar, home=False):
+    page = read(os.path.join(HERE, "templat.html"))
+    for k, v in dict(TITLE=html.escape(cfg["title"]), DATE=f"{now.day} {MONTHS[now.month - 1].upper()} {now.year}",
+                     DAY=DAYS[now.weekday()], BUKA=read(os.path.join(HERE, "buka.html")) if home else "",
+                     KELAS="grid" if home else "", BAR=bar, ROOT=root, UPDATED=updated, MAIN=main).items():
         page = page.replace("{{" + k + "}}", v)
     return page
+
+
+def story_id(url):
+    return hashlib.sha256(url.encode()).hexdigest()[:10]
+
+
+def tags(s, cfg):
+    """Hashtags are the first word or name of each topic list a story matches."""
+    return ["".join(w[0].upper() + w[1:] for w in cfg["interests"][i][0].lstrip("=").split()) for i in s["hits"]]
+
+
+def tag_links(names, root):
+    return "".join(f'<a href="{root}cari/?q=%23{html.escape(n)}">#{html.escape(n)}</a>' for n in names)
 
 
 def render(cfg, stories, now):
@@ -216,16 +229,17 @@ def render(cfg, stories, now):
 
     def item(s, tag="h2"):
         desc = f"<p>{e(shorten(s['desc']))}</p>" if s["desc"] else ""
-        return f'<{tag}><a href="{e(s["url"])}" rel="noopener">{e(s["title"])}</a></{tag}>{desc}<small>{stamp(s)}</small>'
+        return (f'<{tag}><a href="{e(s["url"])}" rel="noopener">{e(s["title"])}</a></{tag}>{desc}<div class="meta"><small>{stamp(s)}</small>'
+                f'<button class="kongsi" type="button" data-i="{story_id(s["url"])}" aria-label="Kongsi: {e(s["title"])}">{ARROW}Kongsi</button></div>'
+                f'<div class="tag">{tag_links(tags(s, cfg), "")}</div>')
 
     hero = ""
     if lead:
         hero = (f'<section class="lead"><figure><img src="foto/{name}" alt="{e(lead["title"])}">'
                 f'<figcaption>Foto: {e(lead["source"])}</figcaption></figure><div>{item(lead)}</div></section>')
     feed = "".join(f"<article>{item(s)}</article>" for s in stories if s is not lead)
-    with open(os.path.join(HERE, "carian.html"), encoding="utf-8") as f:
-        bar = f.read()
-    return fill(cfg, now, f'{hero}{bar}<div class="feed">{feed}</div>', "", UPDATED_MARK), name, data
+    bar = read(os.path.join(HERE, "carian.html"))
+    return fill(cfg, now, f'{hero}<div class="feed">{feed}</div>', "", UPDATED_MARK, bar, True), name, data
 
 
 def read(path):
@@ -242,26 +256,44 @@ def write(path, text):
         f.write(text)
 
 
-def archive(stories):
-    """Add stories to data/<year>-<month>.json, newest first. Nothing already saved is dropped."""
+def story_page(r):
+    e = lambda t: html.escape(t, quote=True)
+    d = datetime.fromisoformat(r["w"])
+    page = read(os.path.join(HERE, "berita.html"))
+    for k, v in dict(I=r["i"], T=e(r["t"]), RINGKAS=e(shorten(r["d"], 120) or f"Berita daripada {r['s']}."), D=f"<p>{e(r['d'])}</p>" if r["d"] else "",
+                     S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {d:%H.%M}", G=tag_links(r["g"], "../../"), U=e(r["u"])).items():
+        page = page.replace("{{" + k + "}}", v)
+    write(os.path.join(OUT, "b", r["i"], "index.html"), page)
+
+
+def archive(stories, cfg):
+    """Add stories to data/<year>-<month>.json, newest first, each with its own page for sharing.
+    Nothing already saved is dropped."""
     folder, added = os.path.join(OUT, "data"), 0
     months = {}
     for s in stories:
         months.setdefault(f"{s['date'].astimezone(MYT):%Y-%m}", []).append(s)
     for month, group in months.items():
         path = os.path.join(folder, month + ".json")
-        rows = {r["u"]: r for r in json.loads(read(path) or "[]")}
-        before = len(rows)
+        before = read(path)
+        rows = {r["u"]: r for r in json.loads(before or "[]")}
+        added -= len(rows)
         for s in group:
-            rows.setdefault(s["url"], dict(t=s["title"], d=shorten(s["desc"]), s=s["source"], u=s["url"],
-                                           w=s["date"].astimezone(MYT).isoformat(timespec="minutes")))
-        if len(rows) > before:
-            added += len(rows) - before
-            lines = [json.dumps(r, ensure_ascii=False) for r in sorted(rows.values(), key=lambda r: r["w"], reverse=True)]
-            write(path, "[\n" + ",\n".join(lines) + "\n]\n")
-    if added:
-        names = sorted((n[:-5] for n in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d\.json", n)), reverse=True)
-        write(os.path.join(folder, "senarai.json"), json.dumps(names) + "\n")
+            r = rows.setdefault(s["url"], dict(t=s["title"], d=shorten(s["desc"]), s=s["source"], u=s["url"],
+                                               w=s["date"].astimezone(MYT).isoformat(timespec="minutes")))
+            r.setdefault("g", tags(s, cfg))
+        added += len(rows)
+        for r in rows.values():
+            r.setdefault("i", story_id(r["u"]))
+            r.setdefault("g", [])
+            if not os.path.exists(os.path.join(OUT, "b", r["i"], "index.html")):
+                story_page(r)
+        lines = [json.dumps(r, ensure_ascii=False) for r in sorted(rows.values(), key=lambda r: r["w"], reverse=True)]
+        text = "[\n" + ",\n".join(lines) + "\n]\n"
+        if text != before:
+            write(path, text)
+    names = sorted((n[:-5] for n in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d\.json", n)), reverse=True)
+    write(os.path.join(folder, "senarai.json"), json.dumps(names) + "\n")
     return added
 
 
@@ -294,13 +326,13 @@ def main():
         return
 
     pool, _ = relevant(stories, cfg, now)
-    print(f"{archive(pool)} added to the archive")
+    print(f"{archive(pool, cfg)} added to the archive")
     picked = choose(stories, cfg, now)
     if not picked:
         sys.exit("No matching stories; the page was left as it is.")
     page, name, data = render(cfg, picked, now)
     index = os.path.join(OUT, "index.html")
-    if re.sub(r"(?i)(kemas kini )\d\d\.\d\d", r"\1" + UPDATED_MARK, read(index)) == page:
+    if re.sub(r'(id="masa"[^>]*>)[^<]*', r"\1" + UPDATED_MARK, read(index)) == page:
         print("Nothing new on the page")
         return
     folder = os.path.join(OUT, "foto")
@@ -311,9 +343,11 @@ def main():
         for old in os.listdir(folder):
             if old != name:
                 os.remove(os.path.join(folder, old))
-    write(index, page.replace(UPDATED_MARK, f"{now:%H.%M}"))
+    clock = f"{now.hour % 12 or 12}.{now:%M} {'AM' if now.hour < 12 else 'PM'}"
+    write(index, page.replace(UPDATED_MARK, clock))
     write(os.path.join(OUT, "cari", "index.html"),
-          fill(cfg, now, read(os.path.join(HERE, "cari.html")), "../", f"{now:%H.%M}"))
+          fill(cfg, now, read(os.path.join(HERE, "cari.html")), "../", clock,
+               read(os.path.join(HERE, "cari_bar.html"))))
     print(f"{len(picked)} stories on the page")
 
 
