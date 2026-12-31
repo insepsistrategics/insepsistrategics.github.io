@@ -1,0 +1,76 @@
+<div class="bar"><form id="borang" role="search"><label for="q">Cari berita lepas<input id="q" name="q" type="search" placeholder="Contoh: kabinet, masjid, UMNO"></label><label for="tarikh">Tarikh<input id="tarikh" name="tarikh" type="date"></label><button>Cari</button></form></div>
+<div class="cari"><h1>Arkib berita</h1><p id="status" role="status">Memuatkan arkib…</p><div id="hasil"></div><button id="lagi" type="button" hidden>Papar lagi</button></div>
+<script>
+{
+const $ = id => document.getElementById(id), PAGE = 40;
+const BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const HARI = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const el = (tag, text) => { const n = document.createElement(tag); if (text) n.textContent = text; return n; };
+const day = d => { const [y, m, n] = d.split('-').map(Number); return `${HARI[new Date(y, m - 1, n).getDay()]}, ${n} ${BULAN[m - 1]} ${y}`; };
+const cache = {}, load = m => cache[m] ||= fetch(`../data/${m}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).catch(e => { delete cache[m]; throw e; });
+let months, run = 0, more = null;
+
+// Mark the searched words without ever treating news text as HTML.
+function marked(tag, text, words) {
+  const n = el(tag);
+  if (!words.length) { n.textContent = text; return n; }
+  const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  text.split(re).forEach((part, i) => n.append(i % 2 ? el('mark', part) : part));
+  return n;
+}
+function card(r, words) {
+  const a = el('article'), h = el('h2'), link = marked('a', r.t, words);
+  if (/^https?:\/\//.test(r.u)) link.href = r.u;
+  link.rel = 'noopener'; h.append(link); a.append(h);
+  if (r.d) a.append(marked('p', r.d, words));
+  const s = el('small', r.s + ' '), t = el('time', r.w.slice(11, 16).replace(':', '.'));
+  t.dateTime = r.w; s.append(t); a.append(s);
+  return a;
+}
+async function search() {
+  const id = ++run, q = $('q').value.trim(), date = $('tarikh').value;
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  $('hasil').replaceChildren(); $('lagi').hidden = true; $('status').textContent = 'Mencari…';
+  const found = [];
+  try {
+    months ||= await fetch('../data/senarai.json').then(r => { if (!r.ok) throw r.status; return r.json(); });
+    for (const m of months.filter(m => !date || date.startsWith(m))) {
+      for (const r of await load(m)) {
+        const text = (r.t + ' ' + r.d + ' ' + r.s).toLowerCase();
+        if ((!date || r.w.startsWith(date)) && words.every(w => text.includes(w))) found.push(r);
+      }
+      if (id !== run) return;
+      if (!words.length && found.length > 400) break;
+    }
+  } catch { if (id === run) $('status').textContent = 'Arkib tidak dapat dimuatkan. Sila cuba lagi.'; return; }
+  if (id !== run) return;
+  const what = [q && `“${q}”`, date && day(date)].filter(Boolean).join(', ');
+  $('status').textContent = found.length ? (what ? `${found.length} berita untuk ${what}` : 'Berita terkini dalam arkib')
+    : `Tiada berita ditemui${what ? ' untuk ' + what : ''}.`;
+  let shown = 0, last = '';
+  more = () => {
+    for (const r of found.slice(shown, shown + PAGE)) {
+      const d = r.w.slice(0, 10);
+      if (d !== last) $('hasil').append(el('h3', day(last = d)));
+      $('hasil').append(card(r, words));
+    }
+    shown += PAGE; $('lagi').hidden = shown >= found.length;
+  };
+  more();
+}
+function fromUrl() {
+  const p = new URLSearchParams(location.search);
+  $('q').value = p.get('q') || ''; $('tarikh').value = p.get('tarikh') || ''; search();
+}
+$('borang').addEventListener('submit', e => {
+  e.preventDefault();
+  const p = new URLSearchParams();
+  if ($('q').value.trim()) p.set('q', $('q').value.trim());
+  if ($('tarikh').value) p.set('tarikh', $('tarikh').value);
+  history.pushState(null, '', p.size ? '?' + p : location.pathname); search();
+});
+$('lagi').addEventListener('click', () => more());
+addEventListener('popstate', fromUrl);
+fromUrl();
+}
+</script>

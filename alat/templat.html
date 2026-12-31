@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>{{TITLE}}</title>
+<meta name="description" content="Insepsi: tajuk utama berita politik dan semasa Malaysia, dikemas kini sepanjang hari, dengan arkib yang boleh dicari.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light;--pad:clamp(16px,4vw,48px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#000;font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(90deg,#000 50%,#00bff2 50%)}
+header svg{display:block;width:100%;max-width:1280px;margin:auto}
+header text{fill:#fff;font-weight:800;text-anchor:end}
+.d{font-size:56px}.m,.y{font-size:48px}.e{font-size:30px}
+main,.in{max-width:1280px;margin:auto}
+h2{margin:0;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.01em;text-wrap:pretty;overflow-wrap:break-word}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:#00bff2;text-decoration-thickness:3px;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #00bff2;outline-offset:3px}
+p{margin:8px 0 0;max-width:66ch}
+small{display:block;margin-top:10px;font-size:13px;font-weight:500}
+time{margin-left:8px}
+.lead{background:#000;color:#fff}
+figure{margin:0;position:relative}
+img{display:block;width:100%;height:clamp(230px,50vw,600px);object-fit:cover;object-position:50% 25%}
+figcaption{position:absolute;right:0;bottom:0;background:#000;color:#fff;padding:5px 12px;font-size:13px}
+.lead>div{padding:clamp(22px,3vw,40px) var(--pad)}
+.lead h2{font-size:clamp(26px,3.6vw,42px);line-height:1.12;letter-spacing:-.02em}
+.lead p{font-size:18px;color:#ccc}
+.feed{columns:2;column-gap:48px;padding:16px var(--pad) 40px}
+article{break-inside:avoid;padding:22px 0;border-bottom:1px solid #ccc}
+footer{background:#000;color:#ccc;font-size:14px}
+.in{padding:28px var(--pad) 34px;display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;align-items:end}
+.in p{margin:0}.in b{color:#fff;font-size:16px;font-weight:800}
+.bar{background:#00bff2;padding:18px var(--pad)}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:14px;font-weight:800;flex:1 1 170px}
+label:first-child{flex:4 1 260px}
+input,button{display:block;width:100%;height:48px;margin-top:5px;border:2px solid #000;border-radius:0;background:#fff;color:#000;font:500 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 14px;-webkit-appearance:none;appearance:none}
+button{width:auto;background:#000;color:#fff;font-weight:800;padding:0 28px;cursor:pointer}
+button:hover{background:#fff;color:#000}
+input:focus-visible,button:focus-visible{outline:3px solid #000;outline-offset:3px}
+.bar p{margin:12px 0 0;font-weight:500;font-size:14px}
+.cari{padding:28px var(--pad) 48px;min-height:50vh}
+.cari h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.cari h3{margin:32px 0 0;padding-bottom:8px;border-bottom:3px solid #000;font-size:16px;font-weight:800}
+.cari article{max-width:820px}
+mark{background:#00bff2;color:#000}
+#lagi{margin-top:28px}
+@media(min-width:861px){.lead>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:48px;grid-template-rows:auto 1fr}.lead h2{grid-row:1/3}.lead p{margin:4px 0 0}}
+@media(max-width:660px){button{width:100%}.feed{columns:1}.d{font-size:66px}.m,.y{font-size:56px}.e{font-size:36px}.long{font-size:50px}.d{transform:translateY(-40px)}.m{transform:translateY(-24px)}.y{transform:translateY(-12px)}.e{transform:translateY(6px)}}
+</style></head><body>
+<header><a href="{{ROOT}}./" aria-label="Insepsi, laman utama"><svg viewBox="0 0 1280 343.76" role="img" aria-label="Insepsi, {{DATE}}, kemas kini {{UPDATED}}"><path d="M0 0h1280v343.76H0z"/><path fill="#00bff2" d="M781.79 343.76 946.89 0H1280v343.76z"/><g fill="#fff"><path d="M174.67,86.34h36.67l-64.73,134.61h-36.66L174.67,86.34Z"/><path d="M209.31,131.03h33.92l-4.27,8.93c8.47-6.38,19.76-10.58,31.43-10.58,18.97,0,30.45,9.49,19.07,33.01l-28.32,58.56h-35.38l28.39-58.92c5.43-10.94,5.14-17.33-6.17-17.33-3.83,0-6.72.74-10.74,1.65l-35.74,74.6h-35.38L209.31,131.03Z"/><path d="M274.65,219.12l4.9-10.21c7.43,1.09,15.16,1.64,27.56,1.64,17.33,0,21.88-2.56,25.07-8.94,1.83-3.46,1.2-5.65-.42-7.48-2.92-2.55-7.46-4.37-12.47-6.56-7.47-3.47-14.06-7.66-16.35-14.05-1.94-4.56-1.7-10.03,1.86-17.32,11.76-24.45,34.91-26.09,55.71-26.09,10.03,0,20.56,1.1,27.69,2.74l-4.87,10.03c-7.07-1.1-14.61-1.64-22.27-1.64-12.95,0-18.24,2.55-21.42,8.94-2.13,4.01-1.31,6.2.99,8.2,2.64,2.19,6.77,4.2,11.78,6.39,6.96,3.28,12.47,6.56,15.33,11.13,3.14,4.92,3.43,11.3-1.1,20.6-11.2,23.53-34.94,25.36-63.03,25.36C293.22,221.86,283.64,220.58,274.65,219.12Z"/><path d="M386.01,172.24c15.66-32.46,40.67-42.86,66.2-42.86,28.82,0,39.55,13.86,25.02,44.51-1.35,2.91-2.85,5.65-4.78,8.75h-56.37c-10.06,23.35-4.47,27.91,17.05,27.91,7.85,0,14.9-.55,23.33-1.64l-4.9,10.21c-10.83,2.01-19.74,2.74-30.32,2.74C387.68,221.86,368.29,209.27,386.01,172.24ZM421.11,171.88h24.99c11.43-24.62,12.65-31.19,2.43-31.19S433.73,145.98,421.11,171.88Z"/><path d="M504.88,216.21l-19.89,41.21h-35.02l60.79-126.39h33.93l-2.63,5.47c7.95-4.75,16.11-7.12,25.96-7.12,24.26,0,30.81,21.53,16.84,50.34-13.45,28.09-32.82,42.87-57.99,42.87C517.38,222.59,509.64,220.4,504.88,216.21ZM550.06,176.99c12.09-25.17,10.31-33.93-1.36-33.93-3.11,0-6.32.55-9.44,1.46l-30.27,63.47c2,.92,5.53,1.47,8.63,1.47C528.93,209.46,537.62,202.89,550.06,176.99Z"/><path d="M575.19,219.12l4.91-10.21c7.43,1.09,15.16,1.64,27.56,1.64,17.33,0,21.88-2.56,25.07-8.94,1.83-3.46,1.2-5.65-.42-7.48-2.93-2.55-7.46-4.37-12.47-6.56-7.47-3.47-14.06-7.66-16.35-14.05-1.95-4.56-1.7-10.03,1.86-17.32,11.76-24.45,34.91-26.09,55.71-26.09,10.03,0,20.55,1.1,27.69,2.74l-4.87,10.03c-7.07-1.1-14.61-1.64-22.27-1.64-12.95,0-18.24,2.55-21.42,8.94-2.13,4.01-1.31,6.2.99,8.2,2.64,2.19,6.77,4.2,11.78,6.39,6.96,3.28,12.47,6.56,15.33,11.13,3.14,4.92,3.43,11.3-1.1,20.6-11.21,23.53-34.94,25.36-63.03,25.36C593.77,221.86,584.19,220.58,575.19,219.12Z"/><path d="M710.1,131.03h35.38l-43.19,89.92h-35.38L710.1,131.03Z"/></g><text x="1219" y="130.73" class="d">{{DAY}}</text><text x="1219" y="177.93" class="m {{LONG}}">{{MONTH}}</text><text x="1219" y="225.13" class="y">{{YEAR}}</text><text x="1219" y="286.5" class="e">KEMAS KINI {{UPDATED}}</text></svg></a></header>
+<main>{{MAIN}}</main>
+<footer><div class="in"><p>Tajuk, ringkasan dan foto milik penerbit asal;<br>klik tajuk untuk laporan penuh.</p><p><b>Dibangunkan oleh INSEPSI Strategics</b></p></div></footer>
+</body></html>

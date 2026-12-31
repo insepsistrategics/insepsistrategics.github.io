@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Collect Malaysian headlines, rebuild the site and add to the searchable archive.
+
+    python3 alat/kumpul.py            -> index.html, foto/, cari/ and data/
+    python3 alat/kumpul.py --gather   -> only remember current headlines (simpanan.json)
+The topic list is read from the TOPICS environment variable (JSON list of word lists;
+the last list is general politics). Without it, headlines are only remembered.
+"""
+import concurrent.futures as cf, hashlib, html, json, os, re, sys, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get("OUT_DIR", os.path.dirname(HERE))
+STORE = os.environ.get("STORE", os.path.join(OUT, "simpanan.json"))
+MYT = timezone(timedelta(hours=8))
+UPDATED_MARK = "@@MASA@@"
+UA = "Mozilla/5.0 (compatible; HeadlineCollector/1.0)"
+MONTHS = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos",
+          "September", "Oktober", "November", "Disember"]
+
+
+def get(url, limit=4_000_000):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read(limit), r.headers.get_content_type()
+
+
+def clean(s):
+    s = re.sub(r"<(script|style)\b.*?</\1>", " ", s or "", flags=re.S | re.I)
+    s = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(s)))
+    s = re.sub(r"(?<=[a-z)\d][.?!])(?=[A-Z][a-z])", " ", s)  # feeds drop the space between paragraphs
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def shorten(s, n=230):
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    end = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+    return cut[:end + 1] if end > 90 else cut.rsplit(" ", 1)[0].rstrip(",;:-") + "…"
+
+
+def web(url):
+    return url if urllib.parse.urlsplit(url or "").scheme in ("http", "https") else ""
+
+
+def when(s):
+    if not s:
+        return None
+    try:
+        d = parsedate_to_datetime(s)
+    except (ValueError, TypeError):
+        try:
+            d = datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return d if d.tzinfo else d.replace(tzinfo=MYT)
+
+
+def parse_feed(data, name):
+    out = []
+    for it in ET.fromstring(data.strip()).iter():
+        if it.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
+            continue
+        f, image = {}, ""
+        for c in it:
+            tag = c.tag.rsplit("}", 1)[-1]
+            if tag == "link":
+                f.setdefault("link", (c.text or "").strip() or c.get("href", ""))
+            elif tag in ("content", "thumbnail", "enclosure") and c.get("url"):
+                if "video" not in c.get("type", "") and "audio" not in c.get("type", ""):
+                    image = image or c.get("url")
+            else:
+                f.setdefault(tag, "".join(c.itertext()))
+        body = f.get("description") or f.get("summary") or f.get("encoded") or ""
+        m = re.search(r'<img[^>]+src=["\']([^"\']+)', html.unescape(body))
+        image = image or (m.group(1) if m else "")
+        title = clean(f.get("title"))
+        url = web(f.get("link", ""))
+        date = when(f.get("pubDate") or f.get("published") or f.get("updated") or f.get("date"))
+        if title and url and date:
+            out.append(dict(title=title, url=url, date=date, source=name,
+                            desc=clean(body), image=web(image)))
+    return out
+
+
+def fix_clock(stories, now):
+    """Some outlets label Malaysian time as UTC, which puts their news in the future."""
+    if any(s["date"] > now + timedelta(minutes=30) for s in stories):
+        for s in stories:
+            s["date"] -= timedelta(hours=8)
+    return stories
+
+
+class Meta(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.m = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "meta":
+            a = dict(attrs)
+            k = a.get("property") or a.get("name")
+            if k and a.get("content"):
+                self.m.setdefault(k.lower(), a["content"])
+
+
+def article_photo(url):
+    p = Meta()
+    p.feed(get(url, 1_500_000)[0].decode("utf-8", "replace"))
+    return web(urllib.parse.urljoin(url, p.m.get("og:image", "")))
+
+
+def matcher(words):
+    # "=PAS" is case-sensitive: "pas" is also an ordinary Malay word.
+    parts = [re.escape(w[1:]) if w[0] == "=" else f"(?i:{re.escape(w)})" for w in words]
+    return re.compile(r"\b(?:" + "|".join(parts) + r")\b")
+
+
+def words(t):
+    return {w for w in re.findall(r"\w+", t.lower()) if len(w) > 3}
+
+
+def merge(stories):
+    """Join reports of the same event; keep the one with most detail."""
+    groups = []
+    for s in sorted(stories, key=lambda s: (not s["desc"], -s["date"].timestamp())):
+        w = words(s["title"])
+        for g in groups:
+            if g["url"] == s["url"] or len(w & g["words"]) >= 0.55 * max(1, min(len(w), len(g["words"]))) \
+                    and len(w & g["words"]) >= 3:
+                g["outlets"].add(s["source"])
+                break
+        else:
+            groups.append({**s, "words": w, "outlets": {s["source"]}})
+    return groups
+
+
+def relevant(stories, cfg, now):
+    """Stories that match a topic, each marked with the topics it hits."""
+    tests = [matcher(w) for w in cfg["interests"]]
+    pool = []
+    for s in stories:
+        if any(p in s["url"].lower() for p in cfg["skip_url_parts"]):
+            continue
+        s["hits"] = [i for i, t in enumerate(tests) if t.search(s["title"] + " . " + s["desc"][:400])]
+        # The last interest is general politics: a passing mention of a minister is not enough.
+        pol = len(tests) - 1
+        if pol in s["hits"] and not (tests[pol].search(s["title"]) or "/politik/" in s["url"]
+                                     or len({m.lower() for m in tests[pol].findall(s["desc"][:400])}) > 1):
+            s["hits"].remove(pol)
+        if s["hits"] and s["date"] <= now + timedelta(minutes=30):
+            pool.append(s)
+    return pool, tests
+
+
+def choose(stories, cfg, now):
+    pool, tests = relevant(stories, cfg, now)
+    age = lambda s: (now - s["date"]).total_seconds() / 3600
+    fresh = merge([s for s in pool if age(s) <= cfg["window_hours"]])
+    if len(fresh) < cfg["min_stories"]:
+        fresh = merge([s for s in pool if age(s) <= cfg["fallback_hours"]])
+    for s in fresh:
+        in_title = any(tests[i].search(s["title"]) for i in s["hits"])
+        s["score"] = 2 * len(s["outlets"]) + len(s["hits"]) + 2 * in_title + 3 * bool(s["desc"]) - age(s) / 8
+    # Take turns between interests so a busy topic cannot crowd out a quiet one.
+    ranked, picked = sorted(fresh, key=lambda s: -s["score"]), []
+    while len(picked) < cfg["max_stories"]:
+        before = len(picked)
+        for i in range(len(tests)):
+            s = next((s for s in ranked if i in s["hits"] and s not in picked), None)
+            if s and len(picked) < cfg["max_stories"]:
+                picked.append(s)
+        if len(picked) == before:
+            break
+    return sorted(picked, key=lambda s: -s["score"])
+
+
+def photo(stories):
+    """First usable photo: (story, file name, bytes)."""
+    for s in stories[:10]:
+        try:
+            data, kind = get(s["image"] or article_photo(s["url"]), 5_000_001)
+            if kind in ("image/jpeg", "image/png", "image/webp") and 15_000 < len(data) <= 5_000_000:
+                name = hashlib.sha256(data).hexdigest()[:16] + "." + kind.split("/")[1].replace("jpeg", "jpg")
+                return s, name, data
+        except Exception as e:
+            print(f"  no photo: {s['url']} ({e})", file=sys.stderr)
+    return None, "", b""
+
+
+def fill(cfg, now, main, root, updated):
+    month = MONTHS[now.month - 1].upper()
+    with open(os.path.join(HERE, "templat.html"), encoding="utf-8") as f:
+        page = f.read()
+    for k, v in dict(TITLE=html.escape(cfg["title"]), DATE=f"{now.day} {month} {now.year}", DAY=str(now.day),
+                     MONTH=month, YEAR=str(now.year), LONG="long" if len(month) > 8 else "",
+                     ROOT=root, UPDATED=updated, MAIN=main).items():
+        page = page.replace("{{" + k + "}}", v)
+    return page
+
+
+def render(cfg, stories, now):
+    e = lambda t: html.escape(t, quote=True)
+    lead, name, data = photo(stories)
+    if lead:
+        stories = [lead] + [s for s in stories if s is not lead]
+
+    def stamp(s):
+        d = s["date"].astimezone(MYT)
+        day = "" if d.date() == now.date() else f"{d.day} {MONTHS[d.month - 1]}, "
+        return f'{e(s["source"])} <time datetime="{d.isoformat()}">{day}{d:%H.%M}</time>'
+
+    def item(s, tag="h2"):
+        desc = f"<p>{e(shorten(s['desc']))}</p>" if s["desc"] else ""
+        return f'<{tag}><a href="{e(s["url"])}" rel="noopener">{e(s["title"])}</a></{tag}>{desc}<small>{stamp(s)}</small>'
+
+    hero = ""
+    if lead:
+        hero = (f'<section class="lead"><figure><img src="foto/{name}" alt="{e(lead["title"])}">'
+                f'<figcaption>Foto: {e(lead["source"])}</figcaption></figure><div>{item(lead)}</div></section>')
+    feed = "".join(f"<article>{item(s)}</article>" for s in stories if s is not lead)
+    with open(os.path.join(HERE, "carian.html"), encoding="utf-8") as f:
+        bar = f.read()
+    return fill(cfg, now, f'{hero}{bar}<div class="feed">{feed}</div>', "", UPDATED_MARK), name, data
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def archive(stories):
+    """Add stories to data/<year>-<month>.json, newest first. Nothing already saved is dropped."""
+    folder, added = os.path.join(OUT, "data"), 0
+    months = {}
+    for s in stories:
+        months.setdefault(f"{s['date'].astimezone(MYT):%Y-%m}", []).append(s)
+    for month, group in months.items():
+        path = os.path.join(folder, month + ".json")
+        rows = {r["u"]: r for r in json.loads(read(path) or "[]")}
+        before = len(rows)
+        for s in group:
+            rows.setdefault(s["url"], dict(t=s["title"], d=shorten(s["desc"]), s=s["source"], u=s["url"],
+                                           w=s["date"].astimezone(MYT).isoformat(timespec="minutes")))
+        if len(rows) > before:
+            added += len(rows) - before
+            lines = [json.dumps(r, ensure_ascii=False) for r in sorted(rows.values(), key=lambda r: r["w"], reverse=True)]
+            write(path, "[\n" + ",\n".join(lines) + "\n]\n")
+    if added:
+        names = sorted((n[:-5] for n in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d\.json", n)), reverse=True)
+        write(os.path.join(folder, "senarai.json"), json.dumps(names) + "\n")
+    return added
+
+
+def main():
+    cfg = json.loads(read(os.path.join(HERE, "tetapan.json")))
+    cfg["interests"] = json.loads(os.environ.get("TOPICS") or "[]")
+    now = datetime.now(MYT)
+    kept = {s["url"]: {**s, "date": datetime.fromisoformat(s["date"])} for s in json.loads(read(STORE) or "[]")}
+    failed = []
+
+    def load(feed):
+        try:
+            got = fix_clock(parse_feed(get(feed["url"])[0], feed["name"]), now)
+            print(f"{len(got):4} {feed['name']}")
+            return got
+        except Exception as e:
+            print(f"FAIL {feed['name']}  {feed['url']}  ({e})", file=sys.stderr)
+            failed.append(feed["name"])
+            return []
+
+    with cf.ThreadPoolExecutor(4) as ex:
+        for got in ex.map(load, cfg["feeds"]):
+            kept.update((s["url"], s) for s in got)
+    if len(failed) == len(cfg["feeds"]):
+        sys.exit("No outlet could be reached; the site was left as it is.")
+    stories = [s for s in kept.values() if now - s["date"] < timedelta(days=cfg["keep_days"])]
+    write(STORE, json.dumps([{**s, "date": s["date"].isoformat()} for s in stories], ensure_ascii=False))
+    print(f"{len(stories)} headlines remembered")
+    if "--gather" in sys.argv or not cfg["interests"]:
+        return
+
+    pool, _ = relevant(stories, cfg, now)
+    print(f"{archive(pool)} added to the archive")
+    picked = choose(stories, cfg, now)
+    if not picked:
+        sys.exit("No matching stories; the page was left as it is.")
+    page, name, data = render(cfg, picked, now)
+    index = os.path.join(OUT, "index.html")
+    if re.sub(r"(?i)(kemas kini )\d\d\.\d\d", r"\1" + UPDATED_MARK, read(index)) == page:
+        print("Nothing new on the page")
+        return
+    folder = os.path.join(OUT, "foto")
+    if data:
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(data)
+        for old in os.listdir(folder):
+            if old != name:
+                os.remove(os.path.join(folder, old))
+    write(index, page.replace(UPDATED_MARK, f"{now:%H.%M}"))
+    write(os.path.join(OUT, "cari", "index.html"),
+          fill(cfg, now, read(os.path.join(HERE, "cari.html")), "../", f"{now:%H.%M}"))
+    print(f"{len(picked)} stories on the page")
+
+
+if __name__ == "__main__":
+    main()
