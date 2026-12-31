@@ -312,7 +312,10 @@ def picture(r, library):
                 hits.append((m.start(), f))
                 text = text[:m.start()] + "\0" * len(m[0]) + text[m.end():]
         return [f for _, f in sorted(hits, key=lambda x: x[0]) if f["id"]]
-    title, desc = found(r["t"]), found(r["d"])
+    def sure(f):  # a first name alone may be someone else: the full name must be in the story too
+        return not f.get("penuh") or re.search(r"(?<!\w)(" + "|".join(map(re.escape, f["penuh"])) + r")(?!\w)", r["t"] + " " + r["d"], re.I) or \
+            any(n.replace(" ", "") in r.get("g", []) for n in f["penuh"])
+    title, desc = [f for f in found(r["t"]) if sure(f)], found(r["d"])
     order = [f for f in title if f.get("orang")] + [f for f in title if not f.get("orang")] + [f for f in desc if not f.get("orang")]
     if SENSITIVE.search(r["t"] + " " + r["d"]):
         order = [f for f in order if not f.get("orang")]
