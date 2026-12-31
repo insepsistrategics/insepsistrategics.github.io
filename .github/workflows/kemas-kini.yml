@@ -1,7 +1,9 @@
 name: Kemas kini berita
 on:
+  # GitHub often starts late or skips a turn, so one start keeps refreshing every 30 minutes for about
+  # five hours. A start that comes meanwhile waits and takes over when this one ends.
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -10,24 +12,36 @@ permissions:
   contents: write
 concurrency:
   group: kemas-kini
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 jobs:
   kemas-kini:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: simpanan.json
           key: simpanan-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: simpanan-
-      - run: python3 alat/kumpul.py
-        env:
+      - env:
           TOPICS: ${{ secrets.TOPICS }}
-      - run: |
+        run: |
           git config user.name "INSEPSI Strategics"
           git config user.email "insepsistrategics@users.noreply.github.com"
-          for f in index.html foto cari kredit data b iklan; do [ -e "$f" ] && git add -A "$f"; done
-          git diff --cached --quiet && exit 0
-          git commit -qm "Kemas kini $(TZ=Asia/Kuala_Lumpur date '+%d/%m/%Y %H.%M')"
-          git pull -q --rebase -X theirs && git push -q
+          good=0
+          for turn in $(seq 10); do
+            [ "$turn" = 1 ] || sleep 1800
+            git pull -q --rebase -X theirs || { git rebase --abort || true; }
+            if timeout 480 python3 alat/kumpul.py; then good=1; else echo "Turn $turn failed"; git checkout -q -- . ; continue; fi
+            for f in index.html foto cari kredit data b iklan; do [ -e "$f" ] && git add -A "$f"; done
+            git diff --cached --quiet && continue
+            git commit -qm "Kemas kini $(TZ=Asia/Kuala_Lumpur date '+%d/%m/%Y %H.%M')"
+            git pull -q --rebase -X theirs && git push -q || echo "Turn $turn could not publish; the next one tries again"
+          done
+          [ "$good" = 1 ]
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: simpanan.json
+          key: simpanan-${{ github.run_id }}-${{ github.run_attempt }}

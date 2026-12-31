@@ -395,6 +395,8 @@ def archive(stories, cfg):
         for r in rows.values():
             r.setdefault("i", story_id(r["u"]))
             r.setdefault("g", [])
+        assign([r for r in rows.values() if not r.get("p")], library())
+        for r in rows.values():
             if not os.path.exists(os.path.join(OUT, "b", r["i"], "index.html")):
                 story_page(r)
         lines = [json.dumps(r, ensure_ascii=False) for r in sorted(rows.values(), key=lambda r: r["w"], reverse=True)]
@@ -418,9 +420,7 @@ def give_photos(picked, pool, cfg):
     rows = {s["url"]: dict(t=s["title"], d=shorten(s["desc"]), g=tags(s, cfg), p=old.get(s["url"])) for s in picked + pool}
     shown = [rows[s["url"]] for s in picked]
     assign(shown, groups)
-    for r in rows.values():
-        if not r["p"]:
-            assign([r], groups)
+    assign([r for r in rows.values() if not r["p"]], groups)
     for s in picked + pool:
         s["p"] = rows[s["url"]]["p"]
 
