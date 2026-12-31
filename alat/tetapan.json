@@ -1,6 +1,6 @@
 {
   "title": "Insepsi",
-  "max_stories": 24,
+  "max_stories": 23,
   "min_stories": 12,
   "window_hours": 14,
   "fallback_hours": 36,
