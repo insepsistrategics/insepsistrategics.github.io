@@ -296,11 +296,38 @@ def write(path, text):
         f.write(text)
 
 
+# Stories about arrests, courts or deaths never get a person's face, only a place or object.
+SENSITIVE = re.compile(r"\b(waran|di?tangkap|tangkap(an)?|tahan(an)?|ditahan|reman|didakwa|dakwaan|pendakwaan|mahkamah|rasuah|SPRM|"
+                       r"siasat(an)?|disiasat|saman|disaman|hukuman|penjara|dipenjara|tuduhan|dituduh|bersalah|jenayah|polis|bunuh|dibunuh|"
+                       r"maut|mati|meninggal|kematian|rogol|cabul|seksual|tunggakan|skandal|penipuan|fitnah|hasutan|bicara|perbicaraan)\b", re.I)
+
+
+def picture(r, library):
+    """The library photo that fits a story best, or None: people and things named in the headline
+    come first, then things in the description. Longer names win over shorter ones inside them."""
+    def found(text):
+        hits, words = [], sorted(((w, f) for f in library for w in f["kata"]), key=lambda x: -len(x[0]))
+        for w, f in words:
+            for m in re.finditer(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text, 0 if w.isupper() else re.I):
+                hits.append((m.start(), f))
+                text = text[:m.start()] + "\0" * len(m[0]) + text[m.end():]
+        return [f for _, f in sorted(hits, key=lambda x: x[0]) if f["id"]]
+    title, desc = found(r["t"]), found(r["d"])
+    order = [f for f in title if f.get("orang")] + [f for f in title if not f.get("orang")] + [f for f in desc if not f.get("orang")]
+    if SENSITIVE.search(r["t"] + " " + r["d"]):
+        order = [f for f in order if not f.get("orang")]
+    return order[0] if order else None
+
+
 def story_page(r):
     e = lambda t: html.escape(t, quote=True)
     d = datetime.fromisoformat(r["w"])
     page = read(os.path.join(HERE, "berita.html"))
-    for k, v in dict(I=r["i"], T=e(r["t"]), RINGKAS=e(shorten(r["d"], 120) or f"Berita daripada {r['s']}."), D=f"<p>{e(r['d'])}</p>" if r["d"] else "",
+    f = picture(r, json.loads(read(os.path.join(HERE, "foto.json")) or "[]"))
+    image, alt = (f"pratonton/{f['id']}.jpg", f"{f['alt']} (foto hiasan)") if f else ("pratonton.jpg?v=2", "Logo Insepsi")
+    credit = (f'<p class="kredit">Foto hiasan pada pautan: <a href="{e(f["pautan"])}" rel="noopener">{e(f["kredit"])}</a>, '
+              f'{e(f["lesen"])}, diubah suai.</p>') if f else ""
+    for k, v in dict(IMEJ=image, ALT=e(alt), KREDIT=credit, I=r["i"], T=e(r["t"]), RINGKAS=e(shorten(r["d"], 120) or f"Berita daripada {r['s']}."), D=f"<p>{e(r['d'])}</p>" if r["d"] else "",
                      S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {d:%H.%M}", G=tag_links(r["g"], "../../"), U=e(r["u"])).items():
         page = page.replace("{{" + k + "}}", v)
     write(os.path.join(OUT, "b", r["i"], "index.html"), page)
