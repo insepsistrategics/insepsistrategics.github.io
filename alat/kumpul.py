@@ -324,8 +324,8 @@ def story_page(r):
     d = datetime.fromisoformat(r["w"])
     page = read(os.path.join(HERE, "berita.html"))
     f = picture(r, json.loads(read(os.path.join(HERE, "foto.json")) or "[]"))
-    image, alt = (f"pratonton/{f['id']}.jpg", f"{f['alt']} (foto hiasan)") if f else ("pratonton.jpg?v=2", "Logo Insepsi")
-    credit = (f'<p class="kredit">Foto hiasan pada pautan: <a href="{e(f["pautan"])}" rel="noopener">{e(f["kredit"])}</a>, '
+    image, alt = (f"pratonton/{f['id']}.jpg", f"{f['alt']}") if f else ("pratonton.jpg?v=2", "Logo Insepsi")
+    credit = (f'<p class="kredit">Kredit foto pautan: <a href="{e(f["pautan"])}" rel="noopener">{e(f["kredit"])}</a>, '
               f'{e(f["lesen"])}, diubah suai.</p>') if f else ""
     for k, v in dict(IMEJ=image, ALT=e(alt), KREDIT=credit, I=r["i"], T=e(r["t"]), RINGKAS=e(shorten(r["d"], 120) or f"Berita daripada {r['s']}."), D=f"<p>{e(r['d'])}</p>" if r["d"] else "",
                      S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {d:%H.%M}", G=tag_links(r["g"], "../../"), U=e(r["u"])).items():
