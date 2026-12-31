@@ -1,0 +1,14 @@
+<section class="langgan" aria-labelledby="langgan-tajuk"><h2 id="langgan-tajuk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5V3h14v6.5M8.5 6.5h7M8.5 10h7M2.5 9v12h19V9L12 15.5zM2.5 21 9.5 14M21.5 21l-7-7"/></svg>Langgan Rumusan Mingguan</h2>
+<form action="{{URL}}" method="post"><label>Nama<input name="nama" autocomplete="name" maxlength="100" required></label><label>E-mel<input name="emel" type="email" autocomplete="email" maxlength="150" required></label><label>Kategori<select name="kategori" required><option value="">Pilih satu</option><option>Ahli Politik</option><option>Penjawat Awam</option><option>Pegawai/Eksekutif</option><option>Usahawan</option><option>Aktivis</option><option>Pelajar</option><option>Ahli Akademik</option></select></label><input class="madu" name="laman" tabindex="-1" autocomplete="off" aria-hidden="true"><button>Langgan</button></form>
+<p role="status"></p><p>Maklumat anda hanya digunakan untuk menghantar rumusan ini.</p>
+<script>{
+const box = document.querySelector('.langgan'), form = box.querySelector('form'), note = box.querySelector('[role=status]'), send = form.querySelector('button');
+form.addEventListener('submit', async e => {
+  e.preventDefault(); send.disabled = true; note.textContent = 'Menghantar…';
+  try {
+    const r = await fetch(form.action, {method: 'POST', body: new URLSearchParams(new FormData(form))}).then(r => r.json());
+    if (!r.ok) throw r;
+    note.textContent = 'Terima kasih. Langganan anda telah diterima.'; form.remove();
+  } catch { note.textContent = 'Maaf, langganan tidak dapat dihantar. Sila cuba lagi.'; send.disabled = false; }
+});
+}</script></section>

@@ -1,9 +1,1 @@
 <div class="bar" id="carian" hidden><form action="cari/" role="search"><label for="q">Cari berita lepas<input id="q" name="q" type="search" placeholder="Contoh: kabinet, masjid, UMNO"></label><label for="tarikh">Tarikh<input id="tarikh" name="tarikh" type="date"></label><button>Cari</button></form></div>
-<script>
-{
-const b = document.getElementById('buka'), c = document.getElementById('carian');
-const set = open => { c.hidden = !open; b.setAttribute('aria-expanded', open); if (open) document.getElementById('q').focus(); };
-b.addEventListener('click', () => set(c.hidden));
-addEventListener('keydown', e => { if (e.key === 'Escape' && !c.hidden) { set(false); b.focus(); } });
-}
-</script>

@@ -9,10 +9,10 @@ const {chromium} = require('playwright'), path = require('path');
     const p = await b.newPage({viewport: {width: 540, height: 960}, deviceScaleFactor: 2});
     await p.goto(/^https?:/.test(page) ? page : 'file://' + path.resolve(page), {timeout: 40000});
     await p.addStyleTag({content: `
-      .bar,#buka,#iklan,.gambar,.kongsi,.tagar,.lead p,.feed p,footer p:not(.site):not(:last-child){display:none!important}
+      .bar,.ikon,#iklan,.langgan,.gambar,.kongsi,.lead p,.feed p,footer p:not(.site):not(:last-child){display:none!important}
       .lead h2{font-size:31px}.lead>div{padding:18px 24px}
       img{height:240px}.feed{columns:1;padding:4px 24px 8px}
-      article{padding:13px 0}article:last-child{border:0}h2{font-size:21px}.atas{--t:88px}.jalur{min-height:32px}.meta{margin-top:5px}small{font-size:14px}
+      article{padding:13px 0}article:last-child{border:0}h2{font-size:21px}:root{--T:88px;--j:32px}.meta{margin-top:5px}small{font-size:14px}
       .in{padding:14px 24px;flex-wrap:nowrap;align-items:center}.in p{white-space:nowrap;margin:0}`});
     const ok = await p.evaluate(async () => {
       const f = await Promise.all([400, 500, 800].map(w => document.fonts.load(w + ' 20px "Plus Jakarta Sans"')));

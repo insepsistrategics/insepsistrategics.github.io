@@ -34,7 +34,7 @@ jobs:
             [ "$turn" = 1 ] || sleep 1800
             git pull -q --rebase -X theirs || { git rebase --abort || true; }
             if timeout 480 python3 alat/kumpul.py; then good=1; else echo "Turn $turn failed"; git checkout -q -- . ; continue; fi
-            for f in index.html foto cari kredit data b iklan; do [ -e "$f" ] && git add -A "$f"; done
+            for f in index.html jejak.js foto cari kredit data b iklan; do [ -e "$f" ] && git add -A "$f"; done
             git diff --cached --quiet && continue
             git commit -qm "Kemas kini $(TZ=Asia/Kuala_Lumpur date '+%d/%m/%Y %H.%M')"
             git pull -q --rebase -X theirs && git push -q || echo "Turn $turn could not publish; the next one tries again"

@@ -6,6 +6,7 @@
   "fallback_hours": 36,
   "keep_days": 10,
   "ad_folder": "127dALMsno3nFVUxfvRAVa3dLN7rR-Ua9",
+  "script_url": "",
   "feeds": [
     {"name": "Berita Harian", "url": "https://www.bharian.com.my/feed"},
     {"name": "Harian Metro", "url": "https://www.hmetro.com.my/feed"},

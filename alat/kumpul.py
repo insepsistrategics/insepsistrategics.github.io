@@ -258,9 +258,11 @@ def render(cfg, stories, now):
     if lead:
         hero = (f'<section class="lead"><figure><img src="foto/{name}" alt="{e(lead["title"])}">'
                 f'<figcaption>Foto: {e(lead["source"])}</figcaption></figure><div>{item(lead)}</div></section>')
-    feed = "".join(f"<article>{picture(s)}{item(s)}</article>" for s in stories if s is not lead)
+    feed = [f"<article>{picture(s)}{item(s)}</article>" for s in stories if s is not lead]
+    if cfg.get("script_url"):  # the sign-up form shows only once there is somewhere to store the answers
+        feed.insert(5, read(os.path.join(HERE, "langganan.html")).replace("{{URL}}", e(cfg["script_url"])))
     bar = read(os.path.join(HERE, "carian.html"))
-    return fill(cfg, now, f'{hero}<div class="feed">{feed}</div>', "", UPDATED_MARK, bar, True), name, data
+    return fill(cfg, now, f'{hero}<div class="feed">{"".join(feed)}</div>', "", UPDATED_MARK, bar, True), name, data
 
 
 def newest_ad(folder):
@@ -482,6 +484,8 @@ def main():
     if not picked:
         sys.exit("No matching stories; the page was left as it is.")
     page, name, data = render(cfg, picked, now)
+    url = cfg.get("script_url")  # visits are counted only once there is somewhere to store them
+    write(os.path.join(OUT, "jejak.js"), read(os.path.join(HERE, "jejak.js")).replace("{{URL}}", url) if url else "")
     index = os.path.join(OUT, "index.html")
     if re.sub(r'(id="masa"[^>]*>)[^<]*', r"\1" + UPDATED_MARK, read(index)) == page:
         print("Nothing new on the page")
