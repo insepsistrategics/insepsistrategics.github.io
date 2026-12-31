@@ -71,7 +71,19 @@ header{position:fixed;z-index:4;inset:0 0 auto}
 #lagi:hover{background:#ccc}
 /* Berita */
 .lead{margin:12px 12px 0;background:#000;color:#fff;border-radius:10px;overflow:hidden}
-.lead>div{padding:22px 20px}
+.slaidan{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.slaidan::-webkit-scrollbar{display:none}
+.slaid{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+.isi{flex:1;display:flex;flex-direction:column;padding:22px 20px 12px}
+.isi .meta{margin-top:auto;padding-top:14px}
+.kawal{display:flex;align-items:center;gap:4px;padding:0 10px 10px 20px}
+.titik{display:flex;margin-right:auto;margin-left:-6px}
+.titik button{width:24px;height:36px;padding:0;border:0;background:none;cursor:pointer}
+.titik button::before{content:"";display:block;width:10px;height:10px;margin:auto;border-radius:5px;background:#666}
+.titik button[aria-current=true]{width:36px}.titik button[aria-current=true]::before{width:26px;background:#00bff2}
+.maju,.undur{display:grid;place-items:center;width:42px;height:38px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+.maju:hover,.undur:hover{background:#333}.maju svg,.undur svg{width:17px;height:21px;fill:#00bff2}.undur svg{transform:scaleX(-1)}
+.lead :focus-visible{outline:3px solid #00bff2;outline-offset:-3px}
 .lead h2{font-size:clamp(26px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em}
 .lead p{margin-top:12px;font-size:17px;color:#ccc}
 figure{margin:0;position:relative}
@@ -150,7 +162,8 @@ footer{background:#000;color:#ccc;font-size:14px}
 .lead{grid-column:span 2;grid-row:span 2;margin:0 0 28px;display:flex;flex-direction:column}
 .lead figure{flex:1 1 0;min-height:360px}
 .lead figure img{position:absolute;inset:0;height:100%;aspect-ratio:auto}
-.lead>div{padding:24px 28px 28px}
+.slaidan{flex:1}.isi{flex:0 0 auto;padding:24px 28px 12px}.kawal{padding:0 18px 14px 28px}
+.isi .meta{margin-top:0}
 .lead h2{font-size:clamp(28px,2.5vw,40px)}
 img{aspect-ratio:16/9}
 .feed{display:contents}
@@ -186,7 +199,7 @@ let url, title;
 addEventListener('click', e => {
   const b = e.target.closest('.kongsi'); if (!b) return;
   url = 'https://insepsi.my/b/' + b.dataset.i + '/';
-  title = b.closest('article,.lead').querySelector('h2').textContent;
+  title = b.closest('article,.slaid').querySelector('h2').textContent;
   const u = encodeURIComponent(url), t = encodeURIComponent(title);
   const to = {wa: `https://wa.me/?text=${encodeURIComponent(title + '\n' + url)}`, tg: `https://t.me/share/url?url=${u}&text=${t}`,
     fb: `https://www.facebook.com/sharer/sharer.php?u=${u}`, x: `https://twitter.com/intent/tweet?url=${u}&text=${t}`};

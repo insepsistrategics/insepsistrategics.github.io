@@ -9,7 +9,7 @@ if (!/bot|crawl|spider|headless/i.test(navigator.userAgent) && /(^|\.)insepsi\.m
   let from = ''; try { from = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch {}
   if (/insepsi\.my$/.test(from)) from = 'insepsi.my';
   let view = 1, clicks = [], tags = [], shares = [], deep = 0, time = 0, since = document.hidden ? 0 : Date.now(), last = null;
-  const title = n => (n?.closest('article,.lead,main')?.querySelector('h2,h1')?.textContent || '').slice(0, 140);
+  const title = n => (n?.closest('article,.slaid,main')?.querySelector('h2,h1')?.textContent || '').slice(0, 140);
   const scroll = () => { deep = Math.max(deep, Math.round(100 * Math.min(1, (scrollY + innerHeight) / document.documentElement.scrollHeight))); };
   addEventListener('scroll', scroll, {passive: true});
   addEventListener('click', e => {
@@ -19,7 +19,7 @@ if (!/bot|crawl|spider|headless/i.test(navigator.userAgent) && /(^|\.)insepsi\.m
     if (!a) return;
     if (a.dataset.k && last) shares.push({...last, k: a.dataset.k});
     else if (/[?&]q=%23/.test(a.href)) tags.push(decodeURIComponent(a.href.split('q=%23')[1].split('&')[0]));
-    else if (/^https?:/.test(a.href) && a.hostname !== location.hostname && a.closest('article,.lead,main') && !a.closest('.kredit,li')) clicks.push({i: story || a.closest('article,.lead')?.querySelector('.kongsi')?.dataset.i || '', t: title(a)});
+    else if (/^https?:/.test(a.href) && a.hostname !== location.hostname && a.closest('article,.slaid,main') && !a.closest('.kredit,li')) clicks.push({i: story || a.closest('article,.slaid')?.querySelector('.kongsi')?.dataset.i || '', t: title(a)});
   }, true);
   const send = () => {
     if (since) { time += Date.now() - since; since = 0; }
