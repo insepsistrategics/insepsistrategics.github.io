@@ -78,11 +78,12 @@ header{position:fixed;z-index:4;inset:0 0 auto}
 .isi .meta{margin-top:auto;padding-top:14px}
 .kawal{display:flex;align-items:center;gap:4px;padding:0 10px 10px 20px}
 .titik{display:flex;margin-right:auto;margin-left:-6px}
-.titik button{width:24px;height:36px;padding:0;border:0;background:none;cursor:pointer}
-.titik button::before{content:"";display:block;width:10px;height:10px;margin:auto;border-radius:5px;background:#666}
-.titik button[aria-current=true]{width:36px}.titik button[aria-current=true]::before{width:26px;background:#00bff2}
+.titik button{width:20px;height:36px;padding:0;border:0;background:none;cursor:pointer}
+.titik button::before{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:4px;background:#666}
+.titik button[aria-current=true]{width:30px}.titik button[aria-current=true]::before{width:21px;background:#00bff2}
 .maju,.undur{display:grid;place-items:center;width:42px;height:38px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
 .maju:hover,.undur:hover{background:#333}.maju svg,.undur svg{width:17px;height:21px;fill:#00bff2}.undur svg{transform:scaleX(-1)}
+@media(max-width:660px){.maju,.undur{display:none}}
 .lead :focus-visible{outline:3px solid #00bff2;outline-offset:-3px}
 .lead h2{font-size:clamp(26px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em}
 .lead p{margin-top:12px;font-size:17px;color:#ccc}
@@ -98,9 +99,9 @@ article{padding:20px 0;border-bottom:1px solid #ccc}
 small{font-size:13px;font-weight:500}
 time{margin-left:8px}
 .jalur time{margin:0}
-.kongsi{display:flex;align-items:center;gap:6px;margin:-8px -6px -8px 0;padding:8px 6px;border:0;background:none;font-size:13px;font-weight:700;cursor:pointer}
-.kongsi:hover{text-decoration:underline;text-decoration-color:#00bff2;text-decoration-thickness:3px;text-underline-offset:4px}
-.kongsi svg{width:13px;height:16px;fill:#00bff2}
+.kongsi{display:flex;align-items:center;gap:5px;margin:-10px -6px -10px 0;padding:10px 6px;border:0;background:none;color:#00bff2;font-size:11px;font-weight:800;letter-spacing:.03em;cursor:pointer}
+.kongsi:hover{text-decoration:underline;text-decoration-color:#00bff2;text-decoration-thickness:2px;text-underline-offset:4px}
+.kongsi svg{width:11px;height:14px;fill:#00bff2}
 /* Langganan */
 .langgan{padding:14px 0}
 #langgan{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 11px;border:0;border-radius:8px;background:#00bff2;font-size:14px;font-weight:700;cursor:pointer}

@@ -290,7 +290,7 @@ def render(cfg, stories, slides, now):
     def item(s, tag="h2"):
         desc = f"<p>{e(shorten(s['desc']))}</p>" if s["desc"] else ""
         return (f'<{tag}><a href="{e(s["url"])}" rel="noopener">{e(s["title"])}</a></{tag}>{desc}<div class="meta"><small>{stamp(s)}</small>'
-                f'<button class="kongsi" type="button" data-i="{story_id(s["url"])}" aria-label="Kongsi: {e(s["title"])}">{ARROW}Kongsi</button></div>')
+                f'<button class="kongsi" type="button" data-i="{story_id(s["url"])}" aria-label="Kongsi: {e(s["title"])}">KONGSI{ARROW}</button></div>')
 
     hero = ""
     if slides:
