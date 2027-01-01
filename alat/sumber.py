@@ -152,7 +152,10 @@ def website(src, get, parse, known):
                 return got, known
         except OSError:
             pass
-    data = get(src["url"])[0]
+    try:
+        data = get(src["url"])[0]
+    except OSError:  # the site refuses us; its feed or Google News may still work
+        data = b""
     try:
         got = parse(data, src["name"])
         if got:
