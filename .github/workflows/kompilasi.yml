@@ -34,8 +34,13 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"${hari}_$ed\"" video/ingatan.json 2>/dev/null; then echo "$hari $ed is already saved"; else echo "buat=1" >> "$GITHUB_OUTPUT"; fi
       - if: steps.edisi.outputs.buat
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg python3-numpy python3-pil > /dev/null
-          mkdir "$RUNNER_TEMP/n" && cd "$RUNNER_TEMP/n" && npm i --silent playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium > /dev/null
+          # downloads sometimes hang, so each try has a time limit
+          ulang() { for n in 1 2 3 4; do "$@" && return; echo "Try $n failed"; sleep 5; done; return 1; }
+          ulang sudo timeout -k 5 60 apt-get update -q
+          ulang sudo timeout -k 5 150 apt-get install -yq --no-install-recommends ffmpeg python3-numpy python3-pil > /dev/null
+          mkdir "$RUNNER_TEMP/n" && cd "$RUNNER_TEMP/n"
+          ulang timeout -k 5 60 npm i --silent playwright@1.63.0
+          ulang timeout -k 5 120 npx playwright install --only-shell chromium > /dev/null
           echo "NODE_PATH=$RUNNER_TEMP/n/node_modules" >> "$GITHUB_ENV"
       - if: steps.edisi.outputs.buat
         env:
