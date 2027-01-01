@@ -70,7 +70,7 @@ def keyword(t, person, lemah):
     m = re.search(r'RM[\d.,]*\d ?(?:juta|bilion|ribu)?', t)
     if m: return m[0].strip()
     f = [w for v in tags.values() for w in v if ada(w, t)] or [n for _, n in TOPIK if ada(n, t)]
-    return max(f, key=lambda w: (len(w) <= 12, len(w))) if f else not lemah and '' or max(re.findall(r'(?<=\w )[A-Z]\w{3,}', t) or re.findall(r'\w+', t), key=len)
+    return max(f, key=lambda w: (len(w) <= 12, len(w))) if f else '' if not lemah else max(re.findall(r'(?<=\w )[A-Z]\w{3,}', t) or re.findall(r'\w+', t), key=len)
 
 # political: names a figure, party, office or topic from the hashtag list, or several outlets carry it
 def utama(g): return len(g['o']) > 1 or any(ada(w, g['best']['t']) for v in tags.values() for w in v) or any(ada(n, g['best']['t']) for _, n in TOPIK) or any(s.get('orang') and ada(w, g['best']['t']) for s in lib for w in s['kata'] if len(w) > 3)
