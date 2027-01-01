@@ -1,0 +1,62 @@
+name: Video dan tangkapan skrin
+on:
+  # Ready around 8 am and 8 pm Malaysia time. GitHub may skip or delay a start, so each edition has several;
+  # once an edition is saved, the later starts stop straight away.
+  schedule:
+    - cron: "43,58 23 * * *"
+    - cron: "13,33,53 0 * * *"
+    - cron: "43,58 11 * * *"
+    - cron: "13,33,53 12 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kompilasi
+jobs:
+  kompilasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/cache/restore@v4
+        with:
+          path: video/ingatan.json
+          key: kompilasi-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kompilasi-
+      - id: edisi
+        run: |
+          export TZ=Asia/Kuala_Lumpur
+          hari=$(date +%F); ed=Malam; [ "$(date +%-H)" -lt 14 ] && ed=Pagi
+          echo "hari=$hari" >> "$GITHUB_OUTPUT"; echo "ed=$ed" >> "$GITHUB_OUTPUT"
+          j=$(date +%-H); if { [ $j -ge 7 ] && [ $j -lt 14 ]; } || [ $j -ge 19 ]; then echo "ingat=1" >> "$GITHUB_OUTPUT"; fi # a test run at another hour does not count as the edition
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"${hari}_$ed\"" video/ingatan.json 2>/dev/null; then echo "$hari $ed is already saved"; else echo "buat=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.edisi.outputs.buat
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg python3-numpy python3-pil > /dev/null
+          mkdir "$RUNNER_TEMP/n" && cd "$RUNNER_TEMP/n" && npm i --silent playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium > /dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/n/node_modules" >> "$GITHUB_ENV"
+      - if: steps.edisi.outputs.buat
+        env:
+          HARI: ${{ steps.edisi.outputs.hari }}
+          ED: ${{ steps.edisi.outputs.ed }}
+        run: bash video/buat.sh "$HARI" "$ED" siap
+      - if: always() && steps.edisi.outputs.buat
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.edisi.outputs.hari }}_${{ steps.edisi.outputs.ed }}
+          path: siap/
+          retention-days: 14
+      - if: steps.edisi.outputs.buat
+        env:
+          DRIVE_URL: ${{ secrets.DRIVE_URL }}
+        run: |
+          if [ -z "$DRIVE_URL" ]; then echo "::warning::DRIVE_URL is not set, so nothing was saved to Drive"; else
+            gagal=0; for f in siap/*; do python3 alat/muat_naik.py "$DRIVE_URL" "$f" || { sleep 20; python3 alat/muat_naik.py "$DRIVE_URL" "$f"; } || gagal=1; done; [ "$gagal" = 0 ]; fi
+          mv video/ingatan-baru.json video/ingatan.json
+      - if: steps.edisi.outputs.buat && steps.edisi.outputs.ingat
+        uses: actions/cache/save@v4
+        with:
+          path: video/ingatan.json
+          key: kompilasi-${{ github.run_id }}-${{ github.run_attempt }}
