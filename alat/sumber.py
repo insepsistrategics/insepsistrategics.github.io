@@ -1,5 +1,6 @@
 """Where the news comes from: the owner's source list, how each kind of source is read, and the daily
 record of everything seen (data/liputan), which the owner's dashboard uses for its analysis."""
+import hashlib
 import html
 import json
 import os
@@ -32,6 +33,23 @@ def source_list(cfg, get):
     except Exception as e:
         print(f"The source list could not be read; using the built-in one ({type(e).__name__})", file=sys.stderr)
     return [dict(name=f["name"], url=f["url"], use="laman", rank="Biasa") for f in cfg["feeds"]]
+
+
+def topic_list(cfg, get, built_in):
+    """The topics the owner keeps in the dashboard: names and word lists. They are only given out with a code
+    made from the TOPICS secret; its lists are used when the dashboard's cannot be read."""
+    code = hashlib.sha256(("topik:" + json.dumps(built_in, ensure_ascii=False)).encode()).hexdigest()
+    print("Topic code check", hashlib.sha256(code.encode()).hexdigest()[:10])
+    try:
+        rows = json.loads(get(cfg["script_url"] + "?senarai=topik&kod=" + code)[0])["topik"]
+        good = [(str(r["nama"])[:60], [w for w in map(str, r["kata"]) if w.strip("= ")][:80]) for r in rows[:30] if r["guna"] == "laman"]
+        good = [g for g in good if g[0] and g[1]]
+        if good:
+            print(f"{len(good)} topics from the dashboard")
+            return [g[0] for g in good], [g[1] for g in good]
+    except Exception as e:
+        print(f"The topic list could not be read; using the built-in one ({type(e).__name__})", file=sys.stderr)
+    return [w[0].lstrip("=") for w in built_in], built_in
 
 
 def number(t):

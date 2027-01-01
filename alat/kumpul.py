@@ -123,8 +123,8 @@ def article_photo(url):
 
 
 def matcher(words):
-    # "=PAS" is case-sensitive: "pas" is also an ordinary Malay word.
-    parts = [re.escape(w[1:]) if w[0] == "=" else f"(?i:{re.escape(w)})" for w in words]
+    # "=PAS" and short capitals such as "PAS" are case-sensitive: "pas" is also an ordinary Malay word.
+    parts = [re.escape(w.lstrip("=")) if w[0] == "=" or len(w) <= 3 and w.isupper() else f"(?i:{re.escape(w)})" for w in words]
     return re.compile(r"\b(?:" + "|".join(parts) + r")\b")
 
 
@@ -158,11 +158,11 @@ def relevant(stories, cfg, now):
         if any(p in s["url"].lower() for p in cfg["skip_url_parts"]):
             continue
         s["hits"] = [i for i, t in enumerate(tests) if t.search(s["title"] + " . " + s["desc"][:400])]
-        # The last interest is general politics: a passing mention of a minister is not enough.
-        pol = len(tests) - 1
-        if pol in s["hits"] and not (tests[pol].search(s["title"]) or "/politik/" in s["url"]
-                                     or len({m.lower() for m in tests[pol].findall(s["desc"][:400])}) > 1):
-            s["hits"].remove(pol)
+        # A topic with a long word list is a broad one, such as politics: a passing mention of a minister is not enough.
+        for i in [i for i in s["hits"] if len(cfg["interests"][i]) > 12]:
+            if not (tests[i].search(s["title"]) or "/politik/" in s["url"]
+                    or len({m.lower() for m in tests[i].findall(s["desc"][:400])}) > 1):
+                s["hits"].remove(i)
         if s["hits"] and s["date"] <= now + timedelta(minutes=30):
             pool.append(s)
     return pool, tests
@@ -213,6 +213,8 @@ def main_stories(picked, cfg, now):
     saved = json.loads(read(path) or "{}")
     slides = [{**s, "date": datetime.fromisoformat(s["date"])} for s in saved.get("slaid", [])
               if os.path.exists(os.path.join(folder, s["foto"])) and s["source"] in cfg.get("onsite", [s["source"]])]
+    tests = [matcher(w) for w in cfg["interests"]]  # a topic that was removed takes its slides along
+    slides = [s for s in slides if any(t.search(s["title"] + " . " + s["desc"][:400]) for t in tests)]
     past, last = saved.get("lepas", []), saved.get("masuk")
     # The page is built about every 30 minutes, so 10 minutes early counts as on time.
     due = not last or now - datetime.fromisoformat(last) >= timedelta(hours=cfg["slide_hours"], minutes=-10)
@@ -260,8 +262,8 @@ def story_id(url):
 
 
 def tags(s, cfg):
-    """Hashtags are the first word or name of each topic list a story matches."""
-    return ["".join(w[0].upper() + w[1:] for w in cfg["interests"][i][0].lstrip("=").split()) for i in s["hits"]]
+    """Hashtags are the names of the topics a story matches."""
+    return ["".join(w[0].upper() + w[1:] for w in re.findall(r"\w+", cfg["names"][i])) for i in s["hits"]]
 
 
 def more_tags(r):
@@ -504,6 +506,8 @@ def credits():
 def main():
     cfg = json.loads(read(os.path.join(HERE, "tetapan.json")))
     cfg["interests"] = json.loads(os.environ.get("TOPICS") or "[]")
+    if cfg["interests"]:
+        cfg["names"], cfg["interests"] = sumber.topic_list(cfg, get, cfg["interests"])
     now = datetime.now(MYT)
     kept = {s["url"]: {**s, "date": datetime.fromisoformat(s["date"])} for s in json.loads(read(STORE) or "[]")}
     sources, seen_path = sumber.source_list(cfg, get), os.path.join(OUT, "data", "sumber.json")
