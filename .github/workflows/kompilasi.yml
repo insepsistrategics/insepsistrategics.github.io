@@ -13,6 +13,10 @@ on:
         description: Hantar ke Telegram juga
         type: boolean
         default: false
+      gambar:
+        description: Hantar tangkapan skrin sahaja ke Telegram
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -58,21 +62,21 @@ jobs:
           name: ${{ steps.edisi.outputs.hari }}_${{ steps.edisi.outputs.ed }}
           path: siap/
           retention-days: 14
-      - if: steps.edisi.outputs.buat
+      - if: steps.edisi.outputs.buat && !inputs.gambar
         env:
           DRIVE_URL: ${{ secrets.DRIVE_URL }}
         run: |
           if [ -z "$DRIVE_URL" ]; then echo "::warning::DRIVE_URL is not set, so nothing was saved to Drive"; else
             gagal=0; for f in siap/*; do python3 alat/muat_naik.py "$DRIVE_URL" "$f" || { sleep 20; python3 alat/muat_naik.py "$DRIVE_URL" "$f"; } || gagal=1; done; [ "$gagal" = 0 ]; fi
-      - if: steps.edisi.outputs.buat && (github.event_name == 'schedule' || inputs.telegram)
+      - if: steps.edisi.outputs.buat && (github.event_name == 'schedule' || inputs.telegram || inputs.gambar)
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
         run: |
-          if [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CHAT" ]; then echo "::warning::Telegram is not set up yet"; else python3 video/telegram.py siap/*.mp4; fi
+          if [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CHAT" ]; then echo "::warning::Telegram is not set up yet"; else python3 video/telegram.py siap ${{ inputs.gambar && 'gambar' || '' }}; fi
       - if: steps.edisi.outputs.buat
         run: mv video/ingatan-baru.json video/ingatan.json
-      - if: steps.edisi.outputs.buat && steps.edisi.outputs.ingat
+      - if: steps.edisi.outputs.buat && steps.edisi.outputs.ingat && !inputs.gambar
         uses: actions/cache/save@v4
         with:
           path: video/ingatan.json

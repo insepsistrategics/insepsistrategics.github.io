@@ -26,6 +26,8 @@ jobs:
           restore-keys: simpanan-
       - env:
           TOPICS: ${{ secrets.TOPICS }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
         run: |
           git config user.name "INSEPSI Strategics"
           git config user.email "insepsistrategics@users.noreply.github.com"
@@ -33,6 +35,10 @@ jobs:
           for turn in $(seq 10); do
             [ "$turn" = 1 ] || sleep 1800
             git pull -q --rebase -X theirs || { git rebase --abort || true; }
+            # stories due for the Telegram channel: note them online first, then post
+            if [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT" ] && timeout 120 python3 alat/telegram_berita.py pilih "$RUNNER_TEMP/tg.json"; then
+              git add data/telegram.json && git commit -qm "Kongsi berita di Telegram" && git pull -q --rebase -X theirs && git push -q && timeout 300 python3 alat/telegram_berita.py hantar "$RUNNER_TEMP/tg.json" || echo "Telegram: not posted this turn"
+            fi
             if timeout 480 python3 alat/kumpul.py; then good=1; else echo "Turn $turn failed"; git checkout -q -- . ; continue; fi
             for f in index.html jejak.js foto cari kredit data b iklan; do [ -e "$f" ] && git add -A "$f"; done
             git diff --cached --quiet && continue
