@@ -65,22 +65,25 @@ def kumpulan(a, b):
 def split(t):
     m = re.match(r"^(.*\S)\s+[-–—]\s+([^-–—]{2,40})$", t); return (m[1], m[2]) if m else (t, '')
 def ada(w, t, f=0): return re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', t, f)
-def keyword(t, person):
+def keyword(t, person, lemah):
     if person: return min((w for w in person['kata'] if ada(w, t) and len(w) > 3), key=len)
     m = re.search(r'RM[\d.,]*\d ?(?:juta|bilion|ribu)?', t)
     if m: return m[0].strip()
     f = [w for v in tags.values() for w in v if ada(w, t)] or [n for _, n in TOPIK if ada(n, t)]
-    return max(f, key=lambda w: (len(w) <= 12, len(w))) if f else max(re.findall(r'\w+', t), key=len)
+    return max(f, key=lambda w: (len(w) <= 12, len(w))) if f else not lemah and '' or max(re.findall(r'(?<=\w )[A-Z]\w{3,}', t) or re.findall(r'\w+', t), key=len)
 
+# political: names a figure, party, office or topic from the hashtag list, or several outlets carry it
+def utama(g): return len(g['o']) > 1 or any(ada(w, g['best']['t']) for v in tags.values() for w in v) or any(ada(n, g['best']['t']) for _, n in TOPIK) or any(s.get('orang') and ada(w, g['best']['t']) for s in lib for w in s['kata'] if len(w) > 3)
 nombor = d.toordinal() * 2 + (ed == 'Malam')
 out, used, keys, tajuk, ambil = [], {}, set(), [], []
-def tambah(groups):
+def tambah(groups, lemah=False): # lemah: also stories without a known name or topic to show as the big word
     for g in groups:
         if len(out) == MAX: return
         if any(k.same_event(w, x) for w in g['w'] for x in ambil): continue
         r = g['best']; head, who = split(r['t']); subs = k.subjects(r, lib)
         person = next((s for s in subs if s.get('orang') and s['id'] in P and not used.get(s['id']) and any(ada(w, r['t']) for w in s['kata'] if len(w) > 3)), None)
-        key = keyword(r['t'], person)
+        key = keyword(r['t'], person, lemah)
+        if not key: continue
         place = next((s for s in lib if s['id'] in T and key.lower() in [w.lower() for w in s['kata']]), None) or next((s for s in subs if not s.get('orang') and s['id'] in T), None)
         sid = (person or place or {'id': 'umum'})['id']
         if not person and used.get(sid, 0) >= len(T[sid]): sid = next((q for q in ('umum', 'parlimen', 'bendera', 'putra') if used.get(q, 0) < len(T[q])), None)
@@ -92,7 +95,10 @@ def tambah(groups):
             x.update(img=f + '.webp', orang=1, left={'L': -6, 'R': 1086 - w, 'C': (1080 - w) // 2}[sisi], dy=dy, w=w, h=h, chin=round(c * h))
         else: x.update(img=T[sid][(nombor + n) % len(T[sid])] + '.jpg')
         out.append(x)
-tambah(kumpulan(mula, tamat)); baru = len(out); tambah(kumpulan(mula - datetime.timedelta(hours=24), mula))
+kini, semalam = kumpulan(mula, tamat), kumpulan(mula - datetime.timedelta(hours=24), mula)
+tambah([g for g in kini if utama(g)]); baru = len(out); tambah([g for g in semalam if utama(g)])
+if len(out) < 5: tambah(kini, True)
+if len(out) < 5: tambah(semalam, True)
 if len(out) < MIN: sys.exit(f'Only {len(out)} unused stories for {NAMA}; no video')
 
 biru = lambda im, size: ImageOps.colorize(ImageOps.autocontrast(ImageOps.fit(im, size, Image.LANCZOS), 1), '#000c12', '#d9f6ff', '#00a6d6', midpoint=135)
