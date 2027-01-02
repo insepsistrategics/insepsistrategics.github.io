@@ -10,6 +10,7 @@ on:
     paths: ["alat/**", ".github/workflows/kemas-kini.yml"]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: kemas-kini
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
@@ -26,14 +27,27 @@ jobs:
           restore-keys: simpanan-
       - env:
           TOPICS: ${{ secrets.TOPICS }}
+          GH_TOKEN: ${{ github.token }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
         run: |
           git config user.name "INSEPSI Strategics"
           git config user.email "insepsistrategics@users.noreply.github.com"
           good=0
+          # GitHub's own timer runs late, so this job starts the video editions. The later times only matter
+          # if an earlier one failed: a saved edition is never made or posted twice.
+          edisi() {
+            local kini=$(TZ=Asia/Kuala_Lumpur date '+%-H*60+%-M') s
+            for s in 7*60+45 8*60+15 8*60+45 19*60+45 20*60+15 20*60+45; do
+              if (( kini >= s && kini < s + 15 )) && [ ! -e "$RUNNER_TEMP/edisi-$((s))" ]; then
+                gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/kompilasi.yml/dispatches" -f ref=main -F 'inputs[auto]=true' && touch "$RUNNER_TEMP/edisi-$((s))" && echo "Edition started" || echo "Could not start the edition"
+              fi
+            done
+          }
+          tunggu() { for m in $(seq 30); do sleep 60; edisi; done; }
+          edisi
           for turn in $(seq 10); do
-            [ "$turn" = 1 ] || sleep 1800
+            [ "$turn" = 1 ] || tunggu
             git pull -q --rebase -X theirs || { git rebase --abort || true; }
             # stories due for the Telegram channel: note them online first, then post
             if [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT" ] && timeout 120 python3 alat/telegram_berita.py pilih "$RUNNER_TEMP/tg.json"; then

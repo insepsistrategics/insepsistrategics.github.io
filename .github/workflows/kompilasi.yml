@@ -9,6 +9,10 @@ on:
     - cron: "13,33,53 12 * * *"
   workflow_dispatch:
     inputs:
+      auto:
+        description: Dimulakan oleh kerja kemas kini
+        type: boolean
+        default: false
       telegram:
         description: Hantar ke Telegram juga
         type: boolean
@@ -35,12 +39,14 @@ jobs:
           key: kompilasi-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: kompilasi-
       - id: edisi
+        env:
+          AUTO: ${{ github.event_name == 'schedule' || inputs.auto }}
         run: |
           export TZ=Asia/Kuala_Lumpur
           hari=$(date +%F); ed=Malam; [ "$(date +%-H)" -lt 14 ] && ed=Pagi
           echo "hari=$hari" >> "$GITHUB_OUTPUT"; echo "ed=$ed" >> "$GITHUB_OUTPUT"
           j=$(date +%-H); if { [ $j -ge 7 ] && [ $j -lt 14 ]; } || [ $j -ge 19 ]; then echo "ingat=1" >> "$GITHUB_OUTPUT"; fi # a test run at another hour does not count as the edition
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"${hari}_$ed\"" video/ingatan.json 2>/dev/null; then echo "$hari $ed is already saved"; else echo "buat=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "$AUTO" = true ] && grep -q "\"${hari}_$ed\"" video/ingatan.json 2>/dev/null; then echo "$hari $ed is already saved"; else echo "buat=1" >> "$GITHUB_OUTPUT"; fi
       - if: steps.edisi.outputs.buat
         run: |
           # downloads sometimes hang, so each try has a time limit
@@ -68,7 +74,7 @@ jobs:
         run: |
           if [ -z "$DRIVE_URL" ]; then echo "::warning::DRIVE_URL is not set, so nothing was saved to Drive"; else
             gagal=0; for f in siap/*; do python3 alat/muat_naik.py "$DRIVE_URL" "$f" || { sleep 20; python3 alat/muat_naik.py "$DRIVE_URL" "$f"; } || gagal=1; done; [ "$gagal" = 0 ]; fi
-      - if: steps.edisi.outputs.buat && (github.event_name == 'schedule' || inputs.telegram || inputs.gambar)
+      - if: steps.edisi.outputs.buat && (github.event_name == 'schedule' || inputs.auto || inputs.telegram || inputs.gambar)
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
