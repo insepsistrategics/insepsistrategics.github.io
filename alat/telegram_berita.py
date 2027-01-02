@@ -29,13 +29,14 @@ def pilih(kini, semak=hidup):
     W = lambda t: t.strftime('%Y-%m-%dT%H:%M'); rows = {}
     for m in sorted({W(kini - datetime.timedelta(days=x))[:7] for x in (0, 4)}):
         if os.path.exists(R + f'data/{m}.json'): rows.update((r['i'], r) for r in json.load(open(R + f'data/{m}.json')))
-    sudah = [k.words(rows[i]['t']) for d in nota.values() for i in d['id'] if i in rows]; ids = {i for d in nota.values() for i in d['id']}
+    # today and yesterday: after that, a new development may be shared again
+    sudah = [k.words(rows[i]['t'], rows[i]['d']) for d in sorted(nota)[-2:] for i in nota[d]['id'] if i in rows]; ids = {i for d in nota.values() for i in d['id']}
     lib = k.library(); tags = json.load(open(A + 'tagar.json'))
     kata = [w for v in tags.values() for w in v] + [x for _, x in TOPIK] + [w for s in lib if s.get('orang') for w in s['kata'] if len(w) > 3]
     groups = []
     for r in sorted(rows.values(), key=lambda r: r['w']):
         if not W(kini - datetime.timedelta(hours=14)) <= r['w'][:16] <= W(kini): continue
-        w = k.words(r['t']); g = next((g for g in groups if any(k.same_event(w, x) for x in g['w'])), None)
+        w = k.words(r['t'], r['d']); g = next((g for g in groups if k.serupa.ahli(w, g['w'])), None)
         if g: g['w'].append(w); g['r'].append(r)
         else: groups.append({'w': [w], 'r': [r]})
     for g in groups:

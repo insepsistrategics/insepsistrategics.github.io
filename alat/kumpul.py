@@ -13,6 +13,7 @@ from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import serupa  # noqa: E402
 import sumber  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -128,25 +129,21 @@ def matcher(words):
     return re.compile(r"\b(?:" + "|".join(parts) + r")\b")
 
 
-def words(t):
-    return {w for w in re.findall(r"\w+", t.lower()) if len(w) > 3}
-
-
-def same_event(a, b):
-    return len(a & b) >= 3 and len(a & b) >= 0.55 * min(len(a), len(b))
+words, same_event = serupa.Cap, serupa.sama
 
 
 def merge(stories):
     """Join reports of the same event; keep the one with most detail."""
     groups = []
     for s in sorted(stories, key=lambda s: (not s["desc"], -s["date"].timestamp())):
-        w = words(s["title"])
+        w = words(s["title"], s["desc"])
         for g in groups:
-            if g["url"] == s["url"] or same_event(w, g["words"]):
+            if g["url"] == s["url"] or serupa.ahli(w, g["words"]):
                 g["outlets"].add(outlet(s))
+                g["words"].append(w)
                 break
         else:
-            groups.append({**s, "words": w, "outlets": {outlet(s)}})
+            groups.append({**s, "words": [w], "outlets": {outlet(s)}})
     return groups
 
 
@@ -177,11 +174,12 @@ def choose(stories, cfg, now):
     for s in fresh:
         in_title = any(tests[i].search(s["title"]) for i in s["hits"])
         s["score"] = 2 * len(s["outlets"]) + len(s["hits"]) + 2 * in_title + 3 * bool(s["desc"]) - age(s) / 8 + cfg.get("weight", {}).get(s["source"], 0)
-    # Take turns between interests so a busy topic cannot crowd out a quiet one.
+    # Take turns between interests so a busy topic cannot crowd out a quiet one. The first topics in the list
+    # are the main ones and get two turns to every one of the others.
     ranked, picked = sorted(fresh, key=lambda s: -s["score"]), []
     while len(picked) < cfg["max_stories"]:
         before = len(picked)
-        for i in range(len(tests)):
+        for i in [*range(len(tests)), *range(min(cfg["main_topics"], len(tests)))]:
             s = next((s for s in ranked if i in s["hits"] and s not in picked), None)
             if s and len(picked) < cfg["max_stories"]:
                 picked.append(s)
@@ -227,7 +225,7 @@ def main_stories(picked, cfg, now):
         for s in sorted(picked if due or len(slides) < cfg["slides"] else big, key=lambda s: (s in big, rank(s)), reverse=True):
             if len(fresh) == room:
                 break
-            alike = any(len(words(s["title"]) & words(o["title"])) >= 3 for o in slides + fresh)
+            alike = any(len(a.kata & b.kata) >= 3 or same_event(a, b) for a in [words(s["title"], s["desc"])] for b in [words(o["title"], o["desc"]) for o in slides + fresh])
             if s["url"] in past or alike or any(s["url"] == o["url"] for o in slides):
                 continue
             got = photo(s)
@@ -528,6 +526,7 @@ def main():
     with cf.ThreadPoolExecutor(6) as ex:
         for src, got, row in ex.map(load, sources):
             status.append(row)
+            got = [s for s in got if not re.search(r" Archives?$", s["title"])]  # lists of old stories, not stories
             seen += got
             if src["use"] == "laman" and row["suapan"] != sumber.GOOGLE:
                 kept.update((s["url"], s) for s in got if not s.get("offsite") and kept.get(s["url"], s)["source"] == s["source"])
@@ -550,7 +549,7 @@ def main():
     slides = main_stories(picked, cfg, now)
     # The list leaves out what the slider shows, also when another outlet tells it. Slides show the
     # outlet's own photo, so they take nothing from the photo library.
-    rest = [s for s in picked if not any(s["url"] == o["url"] or same_event(words(s["title"]), words(o["title"])) for o in slides)]
+    rest = [s for s in picked if not any(s["url"] == o["url"] or same_event(words(s["title"], s["desc"]), words(o["title"], o["desc"])) for o in slides)]
     give_photos(rest, pool + picked, cfg)
     print(f"{archive(pool, cfg)} added to the archive")
     if not picked:

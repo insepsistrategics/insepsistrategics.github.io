@@ -52,13 +52,14 @@ for m in sorted({W(tamat)[:7], W(mula - datetime.timedelta(hours=24))[:7]}):
     f = R + f'data/{m}.json'
     if os.path.exists(f): rows += json.load(open(f))
 lib = k.library(); tags = json.load(open(R + 'alat/tagar.json'))
-guna = [k.words(t) for n in sorted(lalu)[-6:] for t in lalu[n]['tajuk']]
+ring = {r['t']: r['d'] for r in rows}
+guna = [k.words(t, ring.get(t, '')) for n in sorted(lalu)[-4:] for t in lalu[n]['tajuk']]
 
 def kumpulan(a, b):
     gs = []
     for r in rows:
         if not W(a) <= r['w'][:16] < W(b): continue
-        w = k.words(r['t']); g = next((g for g in gs if any(k.same_event(w, x) for x in g['w'])), None)
+        w = k.words(r['t'], r['d']); g = next((g for g in gs if k.serupa.ahli(w, g['w'])), None)
         if g: g['w'].append(w); g['r'].append(r)
         else: gs.append({'w': [w], 'r': [r]})
     for g in gs:
