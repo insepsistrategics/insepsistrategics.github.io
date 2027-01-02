@@ -1,13 +1,13 @@
 {
- "masuk": "2027-01-02T08:48+08:00",
+ "masuk": "2027-01-02T08:52+08:00",
  "slaid": [
   {
-   "title": "'Viral atau tidak, nombor dua'",
-   "desc": "Sering menjadi tumpuan apabila melakonkan watak lelaki ‘green forest’, pelakon, Izzue Islam percaya setiap naskhah mempunyai kelebihan tersendiri dan tidak wajar dinilai semata-mata berdasarkan sambutan di media sosial.",
-   "source": "Harian Metro",
-   "url": "https://www.hmetro.com.my/utama/2027/01/1455645/viral-atau-tidak-nombor-dua",
-   "date": "2027-01-02T00:23:30+00:00",
-   "foto": "c589a9f84eb8f39e.jpg"
+   "title": "ABIM gesa ECOSOC jelaskan pemilihan Israel ke Lembaga Eksekutif UNICEF",
+   "desc": "KUALA LUMPUR: Angkatan Belia Islam Malaysia (ABIM) menggesa Majlis Ekonomi dan Sosial Pertubuhan Bangsa-Bangsa Bersatu (ECOSOC) menjelaskan sama ada rekod pelanggaran berat terhadap kanak-kanak diambil kira ketika Israel dipilih menganggotai Lembaga Eksekutif Tabung Kanak-Kanak Pertubuhan Bangsa-Bangsa Bersatu (UNICEF) bagi 2027.",
+   "source": "Berita Harian",
+   "url": "https://www.bharian.com.my/berita/nasional/2027/01/1785727/abim-gesa-ecosoc-jelaskan-pemilihan-israel-ke-lembaga-eksekutif",
+   "date": "2027-01-01T23:15:48+00:00",
+   "foto": "bbf2b770e63b6caf.jpg"
   },
   {
    "title": "Kerajaan MADANI utamakan kebajikan rakyat, bukan polemik politik - Azman",
@@ -15,7 +15,10 @@
    "source": "Harian Metro",
    "url": "https://www.hmetro.com.my/mutakhir/2027/01/1455537/kerajaan-madani-utamakan-kebajikan-rakyat-bukan-polemik-politik-azman",
    "date": "2027-01-01T11:52:28+00:00",
-   "foto": "6caff31bc7c3e2d7.jpg"
+   "foto": "6caff31bc7c3e2d7.jpg",
+   "hits": [
+    4
+   ]
   },
   {
    "title": "PM zahir ucapan takziah pegawai JMF, 2 anak maut nahas di Yong Peng",
@@ -23,7 +26,10 @@
    "source": "Berita Harian",
    "url": "https://www.bharian.com.my/berita/nasional/2027/01/1785493/pm-zahir-ucapan-takziah-pegawai-jmf-2-anak-maut-nahas-di-yong-peng",
    "date": "2027-01-01T12:53:28+00:00",
-   "foto": "ba23d10773fe1717.jpg"
+   "foto": "ba23d10773fe1717.jpg",
+   "hits": [
+    4
+   ]
   },
   {
    "title": "Lelaki ditemukan lemas di tasik berhampiran Masjid Besi",
@@ -31,7 +37,10 @@
    "source": "Astro Awani",
    "url": "https://www.astroawani.com/berita-malaysia/lelaki-ditemukan-lemas-di-tasik-berhampiran-masjid-besi",
    "date": "2027-01-01T15:31:01+00:00",
-   "foto": "2ebbe7a334d83116.jpg"
+   "foto": "2ebbe7a334d83116.jpg",
+   "hits": [
+    2
+   ]
   },
   {
    "title": "Jumpa mayat terapung tepi Masjid Putrajaya",
@@ -39,10 +48,14 @@
    "source": "Berita Harian",
    "url": "https://www.bharian.com.my/berita/kes/2027/01/1785536/jumpa-mayat-terapung-tepi-masjid-putrajaya",
    "date": "2027-01-01T13:17:36+00:00",
-   "foto": "32a38afb03c8349d.jpg"
+   "foto": "32a38afb03c8349d.jpg",
+   "hits": [
+    2
+   ]
   }
  ],
  "lepas": [
+  "https://www.bharian.com.my/berita/nasional/2027/01/1785727/abim-gesa-ecosoc-jelaskan-pemilihan-israel-ke-lembaga-eksekutif",
   "https://www.hmetro.com.my/utama/2027/01/1455645/viral-atau-tidak-nombor-dua",
   "https://www.hmetro.com.my/mutakhir/2027/01/1455537/kerajaan-madani-utamakan-kebajikan-rakyat-bukan-polemik-politik-azman",
   "https://www.bharian.com.my/berita/nasional/2027/01/1785493/pm-zahir-ucapan-takziah-pegawai-jmf-2-anak-maut-nahas-di-yong-peng",
