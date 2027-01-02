@@ -160,6 +160,9 @@ def relevant(stories, cfg, now):
             if not (tests[i].search(s["title"]) or "/politik/" in s["url"]
                     or len({m.lower() for m in tests[i].findall(s["desc"][:400])}) > 1):
                 s["hits"].remove(i)
+        # Entertainment news that only brushes a topic, such as an actor whose own name contains a topic word.
+        if re.search(r"\b(pelakon|penyanyi|pengacara|selebriti)\b", s["title"] + " " + s["desc"][:400], re.I) and not any(t.search(s["title"]) for t in tests):
+            s["hits"] = []
         if s["hits"] and s["date"] <= now + timedelta(minutes=30):
             pool.append(s)
     return pool, tests
@@ -212,7 +215,12 @@ def main_stories(picked, cfg, now):
     slides = [{**s, "date": datetime.fromisoformat(s["date"])} for s in saved.get("slaid", [])
               if os.path.exists(os.path.join(folder, s["foto"])) and s["source"] in cfg.get("onsite", [s["source"]])]
     tests = [matcher(w) for w in cfg["interests"]]  # a topic that was removed takes its slides along
-    slides = [s for s in slides if any(t.search(s["title"] + " . " + s["desc"][:400]) for t in tests)]
+    slides = relevant(slides, cfg, now)[0]
+    once = []  # the same event told by two outlets takes one slide
+    for s in slides:
+        if not any(same_event(words(s["title"], s["desc"]), words(o["title"], o["desc"])) for o in once):
+            once.append(s)
+    slides = once
     past, last = saved.get("lepas", []), saved.get("masuk")
     # The page is built about every 30 minutes, so 10 minutes early counts as on time.
     due = not last or now - datetime.fromisoformat(last) >= timedelta(hours=cfg["slide_hours"], minutes=-10)
