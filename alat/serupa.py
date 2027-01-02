@@ -62,7 +62,7 @@ def sama(a, b):
     if n >= 3 and n >= 0.55 * min(len(a.kata), len(b.kata)):
         return True
     t, d = hasil(a.t, b.t), hasil(a.d, b.d)
-    return d >= .5 and t >= .1 or d >= .38 and t >= .2 or t >= .4 and d >= .25
+    return d >= .42 and t >= .12 or d >= .5 and t >= .1 or d >= .38 and t >= .2 or t >= .4 and d >= .25
 
 
 def ahli(c, kumpulan):
