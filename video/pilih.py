@@ -84,7 +84,7 @@ def tambah(groups, lemah=False): # lemah: also stories without a known name or t
     for g in groups:
         if len(out) == MAX: return
         if any(k.same_event(w, x) for w in g['w'] for x in ambil): continue
-        r = g['best']; head, who = split(r['t']); subs = k.subjects(r, lib)
+        r = g['best']; head, who = split(r['t']); subs = [f for tier in k.subjects(r, lib) for f in tier]
         person = next((s for s in subs if s.get('orang') and s['id'] in P and not used.get(s['id']) and any(ada(w, r['t']) for w in s['kata'] if len(w) > 3)), None)
         key = keyword(r['t'], person, lemah)
         if not key: continue
