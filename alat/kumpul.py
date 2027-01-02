@@ -291,6 +291,29 @@ def suggestions(root):
     return "".join(f'<a href="{root}cari/?q=%23{html.escape(g)}">#{html.escape(g)}</a>' for g in found)
 
 
+def opinion(cfg, now):
+    """The newest article of our own opinion site, always labelled Pendapat. Nothing is shown when it is
+    older than opinion_days or the site cannot be reached."""
+    feed = cfg.get("opinion_feed")
+    if not feed:
+        return ""
+    try:
+        a = json.loads(get(feed)[0])[0]
+        day, base = datetime.fromisoformat(a["tarikh"]).replace(tzinfo=MYT), feed.rsplit("/", 1)[0] + "/"
+        if not timedelta(0) <= now - day < timedelta(days=cfg["opinion_days"]):
+            return ""
+        if not all(a[k].startswith(base) for k in ("pautan", "kecil")):
+            raise ValueError("a link leads outside the opinion site")
+        e = lambda k: html.escape(a[k], quote=True)
+        print("Opinion:", a["tajuk"])
+        return (f'<article class="pendapat"><a class="gambar" href="{e("pautan")}" tabindex="-1" aria-hidden="true"><img src="{e("kecil")}" alt="" width="560" height="294" loading="lazy" decoding="async"></a>'
+                f'<span class="label">Pendapat</span><h2><a href="{e("pautan")}">{e("tajuk")}</a></h2><p>{html.escape(shorten(a["ringkasan"]))}</p>'
+                f'<div class="meta"><small>{e("penulis")}, Azam Malaysia</small><button class="kongsi" type="button" data-u="{e("pautan")}" aria-label="Kongsi: {e("tajuk")}">KONGSI{ARROW}</button></div></article>')
+    except Exception as x:
+        print(f"FAIL opinion ({x}); the page goes out without it", file=sys.stderr)
+        return ""
+
+
 def render(cfg, stories, slides, now):
     e = lambda t: html.escape(t, quote=True)
 
@@ -319,6 +342,9 @@ def render(cfg, stories, slides, now):
         hero = (f'<section class="lead" aria-label="Berita utama"><div class="slaidan">{frames}</div>'
                 + (read(os.path.join(HERE, "slaid.html")).replace("{{ARROW}}", ARROW) if len(slides) > 1 else "") + "</section>")
     feed = [f"<article>{picture(s)}{item(s)}</article>" for s in stories]
+    piece = opinion(cfg, now)
+    if piece:
+        feed.insert(3, piece)
     if cfg.get("script_url"):  # the sign-up form shows only once there is somewhere to store the answers
         feed.insert(5, read(os.path.join(HERE, "langganan.html")).replace("{{URL}}", e(cfg["script_url"])))
     bar = read(os.path.join(HERE, "carian.html"))
