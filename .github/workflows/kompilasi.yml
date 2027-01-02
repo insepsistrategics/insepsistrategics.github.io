@@ -86,17 +86,19 @@ jobs:
           done
   hantar:
     needs: bina
-    if: needs.bina.outputs.auto == 'true'
+    if: needs.bina.outputs.nama # a start by hand is a test: everything but the wait and the post
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    concurrency: kompilasi-hantar
+    concurrency: kompilasi-${{ needs.bina.outputs.auto == 'true' && 'hantar' || 'uji' }}
     env:
       NAMA: ${{ needs.bina.outputs.nama }}
+      JENIS: ${{ needs.bina.outputs.auto == 'true' && 'edisi' || 'uji' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
       - id: sudah
+        if: env.JENIS == 'edisi'
         uses: actions/cache/restore@v4
         with:
           path: dihantar.txt
@@ -108,25 +110,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for n in 1 2 3; do
-            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=edisi-$NAMA" --jq '[.artifacts[]|select(.expired|not)][0].id // empty') && break; sleep 10
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$JENIS-$NAMA" --jq '[.artifacts[]|select(.expired|not)][0].id // empty') && break; sleep 10
           done
           [ -n "$id" ] || { echo "::notice::No checked video waiting for $NAMA"; exit 0; }
           for n in 1 2 3; do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > e.zip && unzip -qo e.zip -d siap && break; sleep 10; done
           ls siap/*.mp4 siap/data/data.js && echo "ada=1" >> "$GITHUB_OUTPUT"
       - name: Tunggu jam 8
-        if: steps.ambil.outputs.ada
+        if: steps.ambil.outputs.ada && env.JENIS == 'edisi'
         run: |
           jam=20; [ "${NAMA#*_}" = Pagi ] && jam=8
           s=$(( $(TZ=Asia/Kuala_Lumpur date -d "${NAMA%_*} $jam:00" +%s) - $(date +%s) )); echo "Seconds to wait: $s"
           [ $s -le 0 ] || sleep $s
-      - if: steps.ambil.outputs.ada
+      - if: steps.ambil.outputs.ada && env.JENIS == 'edisi'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
         run: |
           [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT" ] || { echo "Telegram is not set up yet"; exit 1; }
           python3 video/telegram.py siap && date > dihantar.txt && echo "📨 $NAMA posted" >> "$GITHUB_STEP_SUMMARY"
-      - if: steps.ambil.outputs.ada
+      - if: steps.ambil.outputs.ada && env.JENIS == 'edisi'
         uses: actions/cache/save@v4
         with:
           path: dihantar.txt
