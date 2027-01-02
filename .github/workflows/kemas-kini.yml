@@ -35,10 +35,10 @@ jobs:
           git config user.email "insepsistrategics@users.noreply.github.com"
           good=0
           # GitHub's own timer runs late, so this job starts the video editions. The later times only matter
-          # if an earlier one failed: a saved edition is never made or posted twice.
+          # if an earlier one failed: a finished edition is never made or posted twice.
           edisi() {
             local kini=$(TZ=Asia/Kuala_Lumpur date '+%-H*60+%-M') s
-            for s in 7*60+45 8*60+15 8*60+45 19*60+45 20*60+15 20*60+45; do
+            for s in 6*60+35 6*60+50 7*60+5 7*60+20 7*60+40 8*60+10 8*60+40 18*60+35 18*60+50 19*60+5 19*60+20 19*60+40 20*60+10 20*60+40; do
               if (( kini >= s && kini < s + 15 )) && [ ! -e "$RUNNER_TEMP/edisi-$((s))" ]; then
                 gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/kompilasi.yml/dispatches" -f ref=main -F 'inputs[auto]=true' && touch "$RUNNER_TEMP/edisi-$((s))" && echo "Edition started" || echo "Could not start the edition"
               fi

@@ -1,0 +1,23 @@
+name: Uji video
+# After every change to the code: make both editions as a rehearsal, so a fault shows before the real one. Posts nothing.
+on:
+  push:
+    branches: [main]
+    paths: ["alat/**", "video/**", ".github/workflows/kompilasi.yml", ".github/workflows/uji-video.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: uji-video
+  cancel-in-progress: true
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        ed: [Pagi, Malam]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash video/pasang.sh
+      - run: bash video/buat.sh "$(TZ=Asia/Kuala_Lumpur date +%F)" ${{ matrix.ed }} siap && python3 video/semak.py siap

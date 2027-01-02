@@ -45,7 +45,7 @@ ing = json.load(open(V + 'ingatan.json')) if os.path.exists(V + 'ingatan.json') 
 lalu = {n: v for n, v in ing.items() if n < NAMA or n[:10] < day or (n[:10] == day and n.endswith('Pagi') and ed == 'Malam')}
 lalu.pop(NAMA, None)
 if ed == 'Pagi': lalu.pop(day + '_Malam', None)
-tamat = datetime.datetime.combine(d, datetime.time(9 if ed == 'Pagi' else 21)); mula = tamat - datetime.timedelta(hours=14)
+tamat = datetime.datetime.combine(d, datetime.time(8 if ed == 'Pagi' else 20)); mula = tamat - datetime.timedelta(hours=14)
 W = lambda t: t.strftime('%Y-%m-%dT%H:%M')
 rows = []
 for m in sorted({W(tamat)[:7], W(mula - datetime.timedelta(hours=24))[:7]}):

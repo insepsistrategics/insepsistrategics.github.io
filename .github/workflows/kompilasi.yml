@@ -1,34 +1,31 @@
 name: Video dan tangkapan skrin
 on:
-  # Ready around 8 am and 8 pm Malaysia time. GitHub may skip or delay a start, so each edition has several;
-  # once an edition is saved, the later starts stop straight away.
+  # Made and checked before 7, posted at 8 (am and pm, Malaysia time). GitHub may skip or delay a start, so each
+  # edition has several, also from kemas-kini.yml. Once an edition is made or posted, later starts skip that part.
   schedule:
-    - cron: "43,58 23 * * *"
-    - cron: "13,33,53 0 * * *"
-    - cron: "43,58 11 * * *"
-    - cron: "13,33,53 12 * * *"
+    - cron: "33,48 22 * * *"
+    - cron: "8,23,43 23 * * *"
+    - cron: "13,43 0 * * *"
+    - cron: "33,48 10 * * *"
+    - cron: "8,23,43 11 * * *"
+    - cron: "13,43 12 * * *"
   workflow_dispatch:
     inputs:
       auto:
         description: Dimulakan oleh kerja kemas kini
         type: boolean
         default: false
-      telegram:
-        description: Hantar ke Telegram juga
-        type: boolean
-        default: false
-      gambar:
-        description: Hantar tangkapan skrin sahaja ke Telegram
-        type: boolean
-        default: false
 permissions:
   contents: read
-concurrency:
-  group: kompilasi
+  actions: read
 jobs:
-  kompilasi:
+  bina:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency: kompilasi-bina
+    outputs:
+      nama: ${{ steps.edisi.outputs.nama }}
+      auto: ${{ steps.edisi.outputs.auto }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,47 +40,94 @@ jobs:
           AUTO: ${{ github.event_name == 'schedule' || inputs.auto }}
         run: |
           export TZ=Asia/Kuala_Lumpur
-          hari=$(date +%F); ed=Malam; [ "$(date +%-H)" -lt 14 ] && ed=Pagi
-          echo "hari=$hari" >> "$GITHUB_OUTPUT"; echo "ed=$ed" >> "$GITHUB_OUTPUT"
-          j=$(date +%-H); if { [ $j -ge 7 ] && [ $j -lt 14 ]; } || [ $j -ge 19 ]; then echo "ingat=1" >> "$GITHUB_OUTPUT"; fi # a test run at another hour does not count as the edition
-          if [ "$AUTO" = true ] && grep -q "\"${hari}_$ed\"" video/ingatan.json 2>/dev/null; then echo "$hari $ed is already saved"; else echo "buat=1" >> "$GITHUB_OUTPUT"; fi
+          hari=$(date +%F); j=$(date +%-H); ed=Malam; [ $j -lt 14 ] && ed=Pagi
+          # a late start outside these hours must not make an edition before its time
+          if [ "$AUTO" = true ] && ! { { [ $j -ge 6 ] && [ $j -lt 14 ]; } || [ $j -ge 18 ]; }; then echo "Outside the edition hours"; exit 0; fi
+          { echo "hari=$hari"; echo "ed=$ed"; echo "nama=${hari}_$ed"; echo "auto=$AUTO"; } >> "$GITHUB_OUTPUT"
+          if [ "$AUTO" = true ] && grep -q "\"${hari}_$ed\"" video/ingatan.json 2>/dev/null; then echo "$hari $ed is already made"; else echo "buat=1" >> "$GITHUB_OUTPUT"; fi
       - if: steps.edisi.outputs.buat
-        run: |
-          # downloads sometimes hang, so each try has a time limit
-          ulang() { for n in 1 2 3 4; do "$@" && return; echo "Try $n failed"; sleep 5; done; return 1; }
-          ulang sudo timeout -k 5 60 apt-get update -q
-          ulang sudo timeout -k 5 150 apt-get install -yq --no-install-recommends ffmpeg python3-numpy python3-pil > /dev/null
-          mkdir "$RUNNER_TEMP/n" && cd "$RUNNER_TEMP/n"
-          ulang timeout -k 5 60 npm i --silent playwright@1.63.0
-          ulang timeout -k 5 120 npx playwright install --only-shell chromium > /dev/null
-          echo "NODE_PATH=$RUNNER_TEMP/n/node_modules" >> "$GITHUB_ENV"
-      - if: steps.edisi.outputs.buat
+        run: bash video/pasang.sh
+      - name: Buat dan semak
+        if: steps.edisi.outputs.buat
         env:
           HARI: ${{ steps.edisi.outputs.hari }}
           ED: ${{ steps.edisi.outputs.ed }}
-        run: bash video/buat.sh "$HARI" "$ED" siap
-      - if: always() && steps.edisi.outputs.buat
+        run: |
+          set -o pipefail
+          for n in 1 2; do
+            rm -rf siap
+            if timeout 600 bash video/buat.sh "$HARI" "$ED" siap 2>&1 | tee buat.log && python3 video/semak.py siap 2>&1 | tee -a buat.log; then echo "✅ $HARI $ED: $(tail -1 buat.log)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            { echo "❌ $HARI $ED, try $n:"; echo '```'; tail -15 buat.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit 1
+      - if: steps.edisi.outputs.buat
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.edisi.outputs.hari }}_${{ steps.edisi.outputs.ed }}
+          name: ${{ steps.edisi.outputs.auto == 'true' && 'edisi' || 'uji' }}-${{ steps.edisi.outputs.nama }}
           path: siap/
           retention-days: 14
-      - if: steps.edisi.outputs.buat && !inputs.gambar
-        env:
-          DRIVE_URL: ${{ secrets.DRIVE_URL }}
-        run: |
-          if [ -z "$DRIVE_URL" ]; then echo "::warning::DRIVE_URL is not set, so nothing was saved to Drive"; else
-            gagal=0; for f in siap/*; do python3 alat/muat_naik.py "$DRIVE_URL" "$f" || { sleep 20; python3 alat/muat_naik.py "$DRIVE_URL" "$f"; } || gagal=1; done; [ "$gagal" = 0 ]; fi
-      - if: steps.edisi.outputs.buat && (github.event_name == 'schedule' || inputs.auto || inputs.telegram || inputs.gambar)
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
-        run: |
-          if [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CHAT" ]; then echo "::warning::Telegram is not set up yet"; else python3 video/telegram.py siap ${{ inputs.gambar && 'gambar' || '' }}; fi
-      - if: steps.edisi.outputs.buat
+          overwrite: true
+      - if: steps.edisi.outputs.buat && steps.edisi.outputs.auto == 'true'
         run: mv video/ingatan-baru.json video/ingatan.json
-      - if: steps.edisi.outputs.buat && steps.edisi.outputs.ingat && !inputs.gambar
+      - if: steps.edisi.outputs.buat && steps.edisi.outputs.auto == 'true'
         uses: actions/cache/save@v4
         with:
           path: video/ingatan.json
           key: kompilasi-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Simpan ke Drive # a fault here does not hold back the post
+        if: steps.edisi.outputs.buat && steps.edisi.outputs.auto == 'true'
+        env:
+          DRIVE_URL: ${{ secrets.DRIVE_URL }}
+        run: |
+          [ -n "$DRIVE_URL" ] || { echo "::warning::DRIVE_URL is not set, so nothing was saved to Drive"; exit 0; }
+          for f in siap/*.jpg siap/*.mp4; do
+            for n in 1 2 3; do python3 alat/muat_naik.py "$DRIVE_URL" "$f" && continue 2; sleep 20; done
+            echo "::warning::Not saved to Drive: $f"; echo "⚠️ Not saved to Drive: $f" >> "$GITHUB_STEP_SUMMARY"
+          done
+  hantar:
+    needs: bina
+    if: needs.bina.outputs.auto == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    concurrency: kompilasi-hantar
+    env:
+      NAMA: ${{ needs.bina.outputs.nama }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: sudah
+        uses: actions/cache/restore@v4
+        with:
+          path: dihantar.txt
+          key: hantar-${{ env.NAMA }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hantar-${{ env.NAMA }}-
+      - id: ambil
+        if: "!steps.sudah.outputs.cache-matched-key"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in 1 2 3; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=edisi-$NAMA" --jq '[.artifacts[]|select(.expired|not)][0].id // empty') && break; sleep 10
+          done
+          [ -n "$id" ] || { echo "::notice::No checked video waiting for $NAMA"; exit 0; }
+          for n in 1 2 3; do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > e.zip && unzip -qo e.zip -d siap && break; sleep 10; done
+          ls siap/*.mp4 siap/data/data.js && echo "ada=1" >> "$GITHUB_OUTPUT"
+      - name: Tunggu jam 8
+        if: steps.ambil.outputs.ada
+        run: |
+          jam=20; [ "${NAMA#*_}" = Pagi ] && jam=8
+          s=$(( $(TZ=Asia/Kuala_Lumpur date -d "${NAMA%_*} $jam:00" +%s) - $(date +%s) )); echo "Seconds to wait: $s"
+          [ $s -le 0 ] || sleep $s
+      - if: steps.ambil.outputs.ada
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+        run: |
+          [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT" ] || { echo "Telegram is not set up yet"; exit 1; }
+          python3 video/telegram.py siap && date > dihantar.txt && echo "📨 $NAMA posted" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.ambil.outputs.ada
+        uses: actions/cache/save@v4
+        with:
+          path: dihantar.txt
+          key: hantar-${{ env.NAMA }}-${{ github.run_id }}-${{ github.run_attempt }}
