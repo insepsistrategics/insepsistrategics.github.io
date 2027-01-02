@@ -427,7 +427,7 @@ def assign(rows, groups):
             used[r["p"]] = 1
         else:
             r["p"] = None
-    general = [f for f in groups if f["id"] in ("umum", "putra", "parlimen", "bendera")]
+    general = [f for f in groups if f["id"] in ("umum", "merdeka", "putra", "parlimen", "bendera")]
     for r in sorted((r for r in rows if not r["p"]), key=lambda r: not subjects(r, groups)):
         choices = [g["id"] for f in subjects(r, groups) + general for g in f["gambar"]]
         if choices:
