@@ -1,7 +1,8 @@
 """python3 video/pilih.py <date> <Pagi|Malam>  -> picks the stories and prepares the photos for one edition.
 
 Pagi covers the news since the evening before, Malam the news since that morning. Stories already shown in an
-earlier edition are left out; quiet periods are filled with unused stories from the 24 hours before.
+earlier edition are left out; quiet periods are filled with unused stories from the 19 hours before
+(for Pagi: since midnight the day before), newest and biggest first.
 Memory of earlier editions: video/ingatan.json (kept between runs by the workflow)."""
 import datetime, json, os, re, sys
 from PIL import Image, ImageOps
@@ -35,6 +36,8 @@ T = {
     'umum': ['pet2', 'kl1'],
 }
 # narrow topics always get a chance, even with one outlet
+# names worth showing as the big word when no hashtag name is in the headline
+LAIN = ['Perdana Menteri', 'Kerajaan MADANI', 'TPM', 'PM', 'KDN', 'Palestin', 'Israel', 'Al-Quds', 'Gaza', 'pilihan raya']
 TOPIK = [('HamzahZainudin', 'Hamzah'), ('WawasanNegara', 'Wawasan Negara'), ('Islam', 'Islam'), ('Melayu', 'Melayu')]
 HARI = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad']; BULAN = 'Jan Feb Mac Apr Mei Jun Jul Ogo Sep Okt Nov Dis'.split()
 
@@ -60,20 +63,20 @@ def kumpulan(a, b):
         else: gs.append({'w': [w], 'r': [r]})
     for g in gs:
         g['o'] = {r['s'] for r in g['r']}; g['best'] = min(g['r'], key=lambda r: (len(r['t']), r['w']))
-        g['score'] = 3 * len(g['o']) + len(g['r']) + 5 * any(t in r.get('g', []) and n in r['t'] for r in g['r'] for t, n in TOPIK)
+        g['score'] = 3 * len(g['o']) + len(g['r']) + 5 * any(t in r.get('g', []) and n in r['t'] for r in g['r'] for t, n in TOPIK) - (tamat - datetime.datetime.fromisoformat(max(r['w'] for r in g['r'])[:16])).total_seconds() / 3600 / 4
     return sorted((g for g in gs if not any(k.same_event(w, x) for w in g['w'] for x in guna)), key=lambda g: -g['score'])
 def split(t):
     m = re.match(r"^(.*\S)\s+[-–—]\s+([^-–—]{2,40})$", t); return (m[1], m[2]) if m else (t, '')
-def ada(w, t, f=0): return re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', t, f)
+def ada(w, t): return re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', t, re.I if ' ' in w else 0)
 def keyword(t, person, lemah):
     if person: return min((w for w in person['kata'] if ada(w, t) and len(w) > 3), key=len)
     m = re.search(r'RM[\d.,]*\d ?(?:juta|bilion|ribu)?', t)
     if m: return m[0].strip()
-    f = [w for v in tags.values() for w in v if ada(w, t)] or [n for _, n in TOPIK if ada(n, t)]
+    f = [w for v in tags.values() for w in v if ada(w, t)] or [n for _, n in TOPIK if ada(n, t)] or [w for w in LAIN if ada(w, t)]
     return max(f, key=lambda w: (len(w) <= 12, len(w))) if f else '' if not lemah else max(re.findall(r'(?<=\w )[A-Z]\w{3,}', t) or re.findall(r'\w+', t), key=len)
 
 # political: names a figure, party, office or topic from the hashtag list, or several outlets carry it
-def utama(g): return len(g['o']) > 1 or any(ada(w, g['best']['t']) for v in tags.values() for w in v) or any(ada(n, g['best']['t']) for _, n in TOPIK) or any(s.get('orang') and ada(w, g['best']['t']) for s in lib for w in s['kata'] if len(w) > 3)
+def utama(g): return len(g['o']) > 1 or any(ada(w, g['best']['t']) for w in LAIN) or any(ada(w, g['best']['t']) for v in tags.values() for w in v) or any(ada(n, g['best']['t']) for _, n in TOPIK) or any(s.get('orang') and ada(w, g['best']['t']) for s in lib for w in s['kata'] if len(w) > 3)
 nombor = d.toordinal() * 2 + (ed == 'Malam')
 out, used, keys, tajuk, ambil = [], {}, set(), [], []
 def tambah(groups, lemah=False): # lemah: also stories without a known name or topic to show as the big word
@@ -95,7 +98,7 @@ def tambah(groups, lemah=False): # lemah: also stories without a known name or t
             x.update(img=f + '.webp', orang=1, left={'L': -6, 'R': 1086 - w, 'C': (1080 - w) // 2}[sisi], dy=dy, w=w, h=h, chin=round(c * h))
         else: x.update(img=T[sid][(nombor + n) % len(T[sid])] + '.jpg')
         out.append(x)
-kini, semalam = kumpulan(mula, tamat), kumpulan(mula - datetime.timedelta(hours=24), mula)
+kini, semalam = kumpulan(mula, tamat), kumpulan(mula - datetime.timedelta(hours=19), mula)
 tambah([g for g in kini if utama(g)]); baru = len(out); tambah([g for g in semalam if utama(g)])
 if len(out) < 5: tambah(kini, True)
 if len(out) < 5: tambah(semalam, True)
