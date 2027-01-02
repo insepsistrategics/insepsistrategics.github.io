@@ -1,13 +1,24 @@
 {
- "masuk": "2027-01-02T11:13+08:00",
+ "masuk": "2027-01-02T11:43+08:00",
  "slaid": [
+  {
+   "title": "Kes Devid: Polis siasat kaitan dana politik, sembilan lagi ditahan",
+   "desc": "Lima suspek utama masih diburu, dua pegawai polis Indonesia disyaki lindungi rangkaian dadah ‘Bad Boy’.",
+   "source": "Malaysiakini",
+   "url": "https://www.malaysiakini.com/news/917591-kes-devid-polis-siasat-kaitan-dana-politik-sembilan-lagi-ditahan",
+   "date": "2027-01-02T11:16:13+08:00",
+   "foto": "845c1d1a4ec80428.jpg"
+  },
   {
    "title": "UMNO Terengganu berdiri teguh bersama Ahmad Zahid tentukan hala tuju parti",
    "desc": "KUALA TERENGGANU: UMNO dan Barisan Nasional (BN) negeri berdiri teguh di belakang Datuk Seri Dr Ahmad Zahid Hamidi, susulan isu yang melanda Kerajaan Perpaduan sejak akhir bulan lalu.",
    "source": "Berita Harian",
    "url": "https://www.bharian.com.my/berita/nasional/2027/01/1786073/umno-terengganu-berdiri-teguh-bersama-ahmad-zahid-tentukan-hala-tuju",
    "date": "2027-01-02T03:06:27+00:00",
-   "foto": "683b7f1aab5cabb9.jpg"
+   "foto": "683b7f1aab5cabb9.jpg",
+   "hits": [
+    4
+   ]
   },
   {
    "title": "Duta Iran ke Vatican gesa pemimpin agama bersatu tamatkan peperangan, capai keamanan berkekalan",
@@ -41,20 +52,10 @@
    "hits": [
     4
    ]
-  },
-  {
-   "title": "PM zahir ucapan takziah pegawai JMF, 2 anak maut nahas di Yong Peng",
-   "desc": "KUALA LUMPUR: Perdana Menteri, Datuk Seri Anwar Ibrahim menzahirkan ucapan takziah atas pemergian Pegawai Askar Timbalan Setia Negeri Johor (JMF), Allahyarham Leftenan Mohamad Farid Embok Mosik yang maut bersama dua anak lelakinya dalam kemalangan di Yong Peng, Johor, hari ini.",
-   "source": "Berita Harian",
-   "url": "https://www.bharian.com.my/berita/nasional/2027/01/1785493/pm-zahir-ucapan-takziah-pegawai-jmf-2-anak-maut-nahas-di-yong-peng",
-   "date": "2027-01-01T12:53:28+00:00",
-   "foto": "ba23d10773fe1717.jpg",
-   "hits": [
-    4
-   ]
   }
  ],
  "lepas": [
+  "https://www.malaysiakini.com/news/917591-kes-devid-polis-siasat-kaitan-dana-politik-sembilan-lagi-ditahan",
   "https://www.bharian.com.my/berita/nasional/2027/01/1786073/umno-terengganu-berdiri-teguh-bersama-ahmad-zahid-tentukan-hala-tuju",
   "https://www.astroawani.com/berita-dunia/duta-iran-ke-vatican-gesa-pemimpin-agama-bersatu-tamatkan-peperangan-capai-keamanan-berkekalan",
   "https://www.bharian.com.my/berita/nasional/2027/01/1785727/abim-gesa-ecosoc-jelaskan-pemilihan-israel-ke-lembaga-eksekutif",
