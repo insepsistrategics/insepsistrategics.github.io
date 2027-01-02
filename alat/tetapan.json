@@ -11,7 +11,7 @@
   "fallback_hours": 36,
   "keep_days": 10,
   "ad_folder": "127dALMsno3nFVUxfvRAVa3dLN7rR-Ua9",
-  "opinion_feed": "https://insepsi.my/azammalaysia/suapan.json",
+  "opinion_feed": "",
   "opinion_days": 7,
   "script_url": "https://script.google.com/macros/s/AKfycbzB6MDvhiD4xvdb78rF9_XV-kqPc8qUGCDqskWnETbVmLKGfenvUT9AwF75Pkgdme6D/exec",
   "feeds": [
