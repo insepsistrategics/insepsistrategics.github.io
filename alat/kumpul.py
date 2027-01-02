@@ -322,12 +322,14 @@ def render(cfg, stories, slides, now):
         day = "" if d.date() == now.date() else f"{d.day} {MONTHS[d.month - 1]}, "
         return f'{e(s["source"])} <time datetime="{d.isoformat()}">{day}{ampm(d)}</time>'
 
-    groups = {g["id"]: f for f in library() for g in f.get("gambar", [])}
+    groups = {g["id"]: {**f, **g} for f in library() for g in f.get("gambar", [])}
 
     def picture(s):
         f = groups.get(s.get("p"))
+        # phones show a square: some pictures have their own square version
+        small = f'<source media="(max-width:660px)" srcset="kecil/{s["p"]}-t.webp">' if f and f.get("telefon") else ""
         return (f'<a class="gambar{" orang" if f.get("orang") or f.get("kanan") else ""}" href="{e(s["url"])}" rel="noopener" tabindex="-1" aria-hidden="true">'
-                f'<img src="kecil/{s["p"]}.webp" alt="" width="560" height="294" loading="lazy" decoding="async"></a>') if f else ""
+                f'<picture>{small}<img src="kecil/{s["p"]}.webp" alt="" width="560" height="294" loading="lazy" decoding="async"></picture></a>') if f else ""
 
     def item(s, tag="h2"):
         desc = f"<p>{e(shorten(s['desc']))}</p>" if s["desc"] else ""
