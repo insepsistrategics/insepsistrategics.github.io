@@ -326,7 +326,7 @@ def render(cfg, stories, slides, now):
 
     def picture(s):
         f = groups.get(s.get("p"))
-        return (f'<a class="gambar{" orang" if f.get("orang") else ""}" href="{e(s["url"])}" rel="noopener" tabindex="-1" aria-hidden="true">'
+        return (f'<a class="gambar{" orang" if f.get("orang") or f.get("kanan") else ""}" href="{e(s["url"])}" rel="noopener" tabindex="-1" aria-hidden="true">'
                 f'<img src="kecil/{s["p"]}.webp" alt="" width="560" height="294" loading="lazy" decoding="async"></a>') if f else ""
 
     def item(s, tag="h2"):
@@ -420,45 +420,63 @@ def photo_info(name, groups):
     return next(({**f, **g} for f in groups for g in f.get("gambar", []) if g["id"] == name), None)
 
 
+def speaker(title, library):
+    """The group of the one who is quoted, for headlines that end with "- Name"."""
+    m = re.search(r"\s[-–—]\s*([^-–—]{2,45})$", title)
+    name = re.sub(r"^((Datuk|Dato'?|Seri|Sri|Tan|Dr|Ir|Ustaz|Haji|YB)\.? )+", "", m[1].strip(" .'’\"”")).lower() if m else ""
+    return next((f for f in library if (f.get("orang") or f.get("badan")) and name and name in [w.lower() for w in f["kata"] + f.get("gelaran", [])]), None)
+
+
 def subjects(r, library):
-    """The library groups that fit a story, best first: people and things named in the headline,
-    then things in the description. Longer names win over shorter ones inside them."""
+    """The library groups that fit a story, in tiers, best first: the one quoted, people named in the
+    headline, parties and bodies in the headline, other things in it, then what the description names.
+    Longer names win over shorter ones inside them."""
     def found(text):
         hits, words = [], sorted(((w, f) for f in library for w in f["kata"]), key=lambda x: -len(x[0]))
         for w, f in words:
-            for m in re.finditer(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text, 0 if w.isupper() else re.I):
+            for m in re.finditer(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text, 0 if w.isupper() or f.get("badan") else re.I):  # Amanah the party, not amanah the word
                 hits.append((m.start(), f))
                 text = text[:m.start()] + "\0" * len(m[0]) + text[m.end():]
         return [f for _, f in sorted(hits, key=lambda x: x[0]) if f["id"]]
-    def sure(f):  # a first name alone may be someone else: the full name must be in the story too
-        return not f.get("penuh") or re.search(r"(?<!\w)(" + "|".join(map(re.escape, f["penuh"])) + r")(?!\w)", r["t"] + " " + r["d"], re.I) or \
+    def sure(f):  # a first name alone may be someone else: the full name (or a place or party that tells) must be in the story too
+        return not f.get("penuh") or re.search(r"(?<!\w)(" + "|".join(map(re.escape, f["penuh"] + f.get("isyarat", []))) + r")(?!\w)", r["t"] + " " + r["d"], re.I) or \
             any(n.replace(" ", "") in r.get("g", []) for n in f["penuh"])
     title, desc = [f for f in found(r["t"]) if sure(f)], found(r["d"])
     # "PM" in a headline is Anwar Ibrahim only when the story names him and it is not "bekas PM" or "PM Thailand"
     if "Anwar Ibrahim" in r["d"] and re.search(r"(?<!bekas )(?<!Bekas )\bPM\b(?! [A-Z])", r["t"]):
         title += [f for f in library if f["id"] == "anwar"]
-    order = [f for f in title if f.get("orang")] + [f for f in title if not f.get("orang")] + [f for f in desc if not f.get("orang")]
-    if SENSITIVE.search(r["t"] + " " + r["d"]):
-        order = [f for f in order if not f.get("orang")]
-    return list({f["id"]: f for f in order}.values())
+    said = speaker(r["t"], library)
+    if said and said.get("orang") and not (sure(said) or r["t"].lower().endswith(tuple(w.lower() for w in said.get("gelaran", [])))):
+        said = None
+    calm = not SENSITIVE.search(r["t"] + " " + r["d"])
+    body = lambda fs: [f for f in fs if f.get("badan") and (calm or not f.get("muka"))]  # muka: its picture is a face
+    thing = lambda fs, wide: [f for f in fs if not f.get("orang") and not f.get("badan") and (f["id"] in WIDE) == wide]
+    tiers = [[said] if said else [], [f for f in title if f.get("orang") and calm], body(title), thing(title, False), body(desc)[:1], thing(desc, False)[:1], thing(title, True), thing(desc, True)]
+    return [list({f["id"]: f for f in t}.values()) for t in tiers if t]
 
 
-def assign(rows, groups):
-    """Give every story on the page (r["p"]) a photo. A story keeps the one it has; a new one gets
-    a photo no other story on the page is using, so a photo only repeats when the library runs out."""
-    known = {g["id"] for f in groups for g in f.get("gambar", [])}
+WIDE = ("putra", "bendera", "umum")  # fit almost any story, so anything more exact goes first
+
+
+def assign(rows, groups, apart=True):
+    """Give every story on the page (r["p"]) a photo of its own subject. A story keeps the one it has while
+    that fits. Among the photos of a subject the least used goes first; a subject with few photos may
+    repeat, because a photo that fits matters more than one that is new. With apart, stories seen together
+    on the page give up a photo that another one already has."""
+    general = [f for f in groups if f["id"] in ("umum", "merdeka", "putra", "parlimen", "bendera")]
     used = {}
     for r in rows:
-        if r.get("p") in known and r["p"] not in used:
-            used[r["p"]] = 1
+        best = next((ids for t in subjects(r, groups) if (ids := [g["id"] for f in t for g in f.get("gambar", [])])), None)
+        r["_"] = best or [g["id"] for f in general for g in f["gambar"]]
+        if r.get("p") in r["_"] and not (apart and r["p"] in used):
+            used[r["p"]] = used.get(r["p"], 0) + 1
         else:
             r["p"] = None
-    general = [f for f in groups if f["id"] in ("umum", "merdeka", "putra", "parlimen", "bendera")]
-    for r in sorted((r for r in rows if not r["p"]), key=lambda r: not subjects(r, groups)):
-        choices = [g["id"] for f in subjects(r, groups) + general for g in f["gambar"]]
-        if choices:
-            r["p"] = min(choices, key=lambda n: used.get(n, 0))
+    for r in rows:
+        if not r["p"] and r["_"]:
+            r["p"] = min(r["_"], key=lambda n: used.get(n, 0))
             used[r["p"]] = used.get(r["p"], 0) + 1
+        del r["_"]
 
 
 def story_page(r):
@@ -498,9 +516,10 @@ def archive(stories, cfg):
             r.setdefault("i", story_id(r["u"]))
             r.setdefault("g", [])
             r["g"] += [g for g in more_tags(r) if g not in r["g"]]
-        assign([r for r in rows.values() if not r.get("p")], library())
+        assign(list(rows.values()), library(), apart=False)
         for r in rows.values():
-            if not os.path.exists(os.path.join(OUT, "b", r["i"], "index.html")):
+            page = read(os.path.join(OUT, "b", r["i"], "index.html"))
+            if not page or f"pratonton/{r['p']}.jpg" not in page:
                 story_page(r)
         lines = [json.dumps(r, ensure_ascii=False) for r in sorted(rows.values(), key=lambda r: r["w"], reverse=True)]
         text = "[\n" + ",\n".join(lines) + "\n]\n"
@@ -523,7 +542,7 @@ def give_photos(picked, pool, cfg):
     rows = {s["url"]: dict(t=s["title"], d=shorten(s["desc"]), g=tags(s, cfg), p=old.get(s["url"])) for s in picked + pool}
     shown = [rows[s["url"]] for s in picked]
     assign(shown, groups)
-    assign([r for r in rows.values() if not r["p"]], groups)
+    assign([r for u, r in rows.items() if u not in {s["url"] for s in picked}], groups, apart=False)
     for s in picked + pool:
         s["p"] = rows[s["url"]]["p"]
 
