@@ -1,8 +1,8 @@
 [
-{"nama": "Berita Harian", "url": "https://www.bharian.com.my/feed", "jenis": "berita", "masa": "2027-01-02T20:50+08:00", "ok": true, "bil": 50, "suapan": "https://www.bharian.com.my/feed"},
-{"nama": "Harian Metro", "url": "https://www.hmetro.com.my/feed", "jenis": "berita", "masa": "2027-01-02T20:50+08:00", "ok": true, "bil": 51, "suapan": "https://www.hmetro.com.my/feed"},
-{"nama": "Sinar Harian", "url": "https://www.sinarharian.com.my/rssFeed/211", "jenis": "berita", "masa": "2027-01-02T20:50+08:00", "ok": true, "bil": 46, "suapan": "https://www.sinarharian.com.my/rssFeed/211"},
-{"nama": "Malaysiakini", "url": "https://www.malaysiakini.com/rss/my/news.rss", "jenis": "berita", "masa": "2027-01-02T20:50+08:00", "ok": true, "bil": 10, "suapan": "https://www.malaysiakini.com/rss/my/news.rss"},
-{"nama": "Astro Awani", "url": "https://t.me/astroawani", "jenis": "telegram", "masa": "2027-01-02T20:50+08:00", "ok": true, "bil": 20, "suapan": ""},
-{"nama": "Malaysia Gazette", "url": "https://malaysiagazette.com/", "jenis": "berita", "masa": "2027-01-02T20:50+08:00", "ok": true, "bil": 100, "suapan": "https://news.google.com/rss/search"}
+{"nama": "Berita Harian", "url": "https://www.bharian.com.my/feed", "jenis": "berita", "masa": "2027-01-02T20:58+08:00", "ok": true, "bil": 50, "suapan": "https://www.bharian.com.my/feed"},
+{"nama": "Harian Metro", "url": "https://www.hmetro.com.my/feed", "jenis": "berita", "masa": "2027-01-02T20:58+08:00", "ok": true, "bil": 51, "suapan": "https://www.hmetro.com.my/feed"},
+{"nama": "Sinar Harian", "url": "https://www.sinarharian.com.my/rssFeed/211", "jenis": "berita", "masa": "2027-01-02T20:58+08:00", "ok": true, "bil": 46, "suapan": "https://www.sinarharian.com.my/rssFeed/211"},
+{"nama": "Malaysiakini", "url": "https://www.malaysiakini.com/rss/my/news.rss", "jenis": "berita", "masa": "2027-01-02T20:58+08:00", "ok": true, "bil": 10, "suapan": "https://www.malaysiakini.com/rss/my/news.rss"},
+{"nama": "Astro Awani", "url": "https://t.me/astroawani", "jenis": "telegram", "masa": "2027-01-02T20:58+08:00", "ok": true, "bil": 20, "suapan": ""},
+{"nama": "Malaysia Gazette", "url": "https://malaysiagazette.com/", "jenis": "berita", "masa": "2027-01-02T20:58+08:00", "ok": true, "bil": 100, "suapan": "https://news.google.com/rss/search"}
 ]
