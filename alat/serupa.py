@@ -50,7 +50,7 @@ class Cap:
     """What is compared for one report."""
     def __init__(self, tajuk, ringkasan=""):
         self.kata = {w for w in re.findall(r"\w+", tajuk.lower()) if len(w) > 3} - BIASA
-        self.t, self.d = vektor(tajuk), vektor(tajuk, ringkasan[:240])
+        self.t, self.d = vektor(tajuk), vektor(tajuk, ringkasan[:180])  # the opening, where outlets agree
 
 
 def hasil(p, q):
