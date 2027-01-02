@@ -488,7 +488,7 @@ def story_page(r):
     f = photo_info(r.get("p"), library())
     image, alt = (f"pratonton/{f['id']}.jpg", f"{f['alt']}") if f else ("pratonton.jpg?v=2", "Logo Insepsi")
     credit = (f'<p class="kredit">Kredit foto pautan: <a href="{e(f["pautan"])}" rel="noopener">{e(f["kredit"])}</a>, '
-              f'{e(f["lesen"])}, diubah suai.</p>') if f else ""
+              f'{e(f["lesen"])}, diubah suai.</p>') if f and f.get("pautan") else '<p class="kredit">Grafik: Insepsi</p>' if f else ""
     for k, v in dict(IMEJ=image, ALT=e(alt), KREDIT=credit, I=r["i"], T=e(r["t"]), RINGKAS=e(shorten(r["d"], 120) or f"Berita daripada {r['s']}."), D=f"<p>{e(r['d'])}</p>" if r["d"] else "",
                      S=e(r["s"]), W=f"{d.day} {MONTHS[d.month - 1]} {d.year}, {ampm(d)}", U=e(r["u"])).items():
         page = page.replace("{{" + k + "}}", v)
@@ -551,7 +551,7 @@ def give_photos(picked, pool, cfg):
 
 def credits():
     e = lambda t: html.escape(t, quote=True)
-    rows = "".join(f'<li>{e(f["alt"])}: <a href="{e(g["pautan"])}" rel="noopener">{e(g["kredit"])}</a>, {e(g["lesen"])}</li>'
+    rows = "".join((f'<li>{e(f["alt"])}: <a href="{e(g["pautan"])}" rel="noopener">{e(g["kredit"])}</a>, {e(g["lesen"])}</li>' if g.get("pautan") else f'<li>{e(f["alt"])}: grafik {e(g["kredit"])}</li>')
                    for f in library() for g in f.get("gambar", []))
     return f'<div class="cari"><h1>Kredit foto</h1><p>Foto kecil di laman ini diubah suai daripada karya berikut di Wikimedia Commons.</p><ul>{rows}</ul></div>'
 
