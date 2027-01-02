@@ -1,13 +1,24 @@
 {
- "masuk": "2027-01-02T08:52+08:00",
+ "masuk": "2027-01-02T08:53+08:00",
  "slaid": [
+  {
+   "title": "Duta Iran ke Vatican gesa pemimpin agama bersatu tamatkan peperangan, capai keamanan berkekalan",
+   "desc": "Duta Besar Iran ke Vatican Mohammad-Hossein Mokhtari menegaskan keperluan dunia untuk beralih daripada logik kekerasan dan keganasan, sambil menyeru pemimpin agama agar bersatu bagi menamatkan peperangan serta mewujudkan keamanan yang adil dan berkekalan, lapor Agensi Berita Republik Islam (IRNA). Dalam sepucuk surat kepada Pope Leo XIV sempena sambutan Tahun Baharu Masihi, Mokhtari merujuk kepada peperangan dan keganasan yang disaksikan di seluruh dunia sepanjang 2026 termasuk serangan ke atas sekolah Minab dan pembunuhan kanak-kanak di Gaza, sambil menekankan keperluan untuk menamatkan penderitaan manusia. #AWANInews",
+   "source": "Astro Awani",
+   "url": "https://www.astroawani.com/berita-dunia/duta-iran-ke-vatican-gesa-pemimpin-agama-bersatu-tamatkan-peperangan-capai-keamanan-berkekalan",
+   "date": "2027-01-01T23:01:11+00:00",
+   "foto": "78d95923921380a3.jpg"
+  },
   {
    "title": "ABIM gesa ECOSOC jelaskan pemilihan Israel ke Lembaga Eksekutif UNICEF",
    "desc": "KUALA LUMPUR: Angkatan Belia Islam Malaysia (ABIM) menggesa Majlis Ekonomi dan Sosial Pertubuhan Bangsa-Bangsa Bersatu (ECOSOC) menjelaskan sama ada rekod pelanggaran berat terhadap kanak-kanak diambil kira ketika Israel dipilih menganggotai Lembaga Eksekutif Tabung Kanak-Kanak Pertubuhan Bangsa-Bangsa Bersatu (UNICEF) bagi 2027.",
    "source": "Berita Harian",
    "url": "https://www.bharian.com.my/berita/nasional/2027/01/1785727/abim-gesa-ecosoc-jelaskan-pemilihan-israel-ke-lembaga-eksekutif",
    "date": "2027-01-01T23:15:48+00:00",
-   "foto": "bbf2b770e63b6caf.jpg"
+   "foto": "bbf2b770e63b6caf.jpg",
+   "hits": [
+    2
+   ]
   },
   {
    "title": "Kerajaan MADANI utamakan kebajikan rakyat, bukan polemik politik - Azman",
@@ -41,20 +52,10 @@
    "hits": [
     2
    ]
-  },
-  {
-   "title": "Jumpa mayat terapung tepi Masjid Putrajaya",
-   "desc": "PUTRAJAYA: Mayat seorang pemandu khidmat penghantaran ditemukan dalam tasik berhampiran Masjid Tuanku Mizan Zainal Abidin, Presint 3, di sini, petang tadi.",
-   "source": "Berita Harian",
-   "url": "https://www.bharian.com.my/berita/kes/2027/01/1785536/jumpa-mayat-terapung-tepi-masjid-putrajaya",
-   "date": "2027-01-01T13:17:36+00:00",
-   "foto": "32a38afb03c8349d.jpg",
-   "hits": [
-    2
-   ]
   }
  ],
  "lepas": [
+  "https://www.astroawani.com/berita-dunia/duta-iran-ke-vatican-gesa-pemimpin-agama-bersatu-tamatkan-peperangan-capai-keamanan-berkekalan",
   "https://www.bharian.com.my/berita/nasional/2027/01/1785727/abim-gesa-ecosoc-jelaskan-pemilihan-israel-ke-lembaga-eksekutif",
   "https://www.hmetro.com.my/utama/2027/01/1455645/viral-atau-tidak-nombor-dua",
   "https://www.hmetro.com.my/mutakhir/2027/01/1455537/kerajaan-madani-utamakan-kebajikan-rakyat-bukan-polemik-politik-azman",
